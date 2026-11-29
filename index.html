@@ -465,8 +465,8 @@ $('sTh').onchange=function(){S.theme=this.value;applySettings()};
 $('sFn').onchange=function(){S.font=this.value;applySettings();relayout()};
 $('szm').onclick=function(){S.size=Math.max(12,S.size-1);applySettings();relayout()};
 $('szp').onclick=function(){S.size=Math.min(34,S.size+1);applySettings();relayout()};
-$('lhm').onclick=function(){S.lh=Math.max(1.3,Math.round((S.lh-.1)10)/10);applySettings();relayout()};
-$('lhp').onclick=function(){S.lh=Math.min(2.6,Math.round((S.lh+.1)10)/10);applySettings();relayout()};
+$('lhm').onclick=function(){S.lh=Math.max(1.3,+(S.lh-0.1).toFixed(1));applySettings();relayout()};
+$('lhp').onclick=function(){S.lh=Math.min(2.6,+(S.lh+0.1).toFixed(1));applySettings();relayout()};
 $('sEn').onchange=function(){
   S.enc=this.value;applySettings();
   if(book&&book.type==='txt'&&raw){
