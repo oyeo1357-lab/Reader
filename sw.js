@@ -1,4 +1,4 @@
-var C='reader-v1';
+var C='reader-v2';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html'])}));
   self.skipWaiting();
