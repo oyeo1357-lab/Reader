@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #app{position:fixed;top:0;top:env(safe-area-inset-top,0px);bottom:0;left:0;right:0;width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
 .btn{display:inline-block}
+#dbg{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#ffffff;font-size:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;word-break:break-all}
 #top{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
 #ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--mut);text-align:center}
 #vp{flex:1;min-height:0;padding:22px 22px 10px 22px;display:flex;touch-action:pan-y}
@@ -61,18 +62,25 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 #lcrumb{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow-x:auto;white-space:nowrap}
 #lcrumb button{border:0;background:none;padding:4px 2px;font-size:13px;color:var(--acc)}
 #lst{font-size:12px;color:var(--mut);padding:4px 14px;min-height:22px}
-#lgrid{flex:1;overflow:auto;padding:10px 12px 24px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px;align-content:start;-webkit-overflow-scrolling:touch}
+#lgrid,#thr{flex:1;overflow:auto;padding:10px 12px 24px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px;align-content:start;-webkit-overflow-scrolling:touch}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;font-size:12px;cursor:pointer;min-width:0}
 .card .th{position:relative;width:100%;padding-top:133%;border-radius:6px;background:var(--bar);border:1px solid var(--line);overflow:hidden}
 .card .thi{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center}
 .card .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:keep-all}
 .card .sub{color:var(--mut);font-size:11px}
+.card.sel .th{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
 .card .mn{position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;border-radius:13px;background:rgba(0,0,0,0.55);color:#ffffff;border:0;font-size:14px;line-height:26px;text-align:center;z-index:2}
 .pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,0.25)}
 .pbar i{display:block;height:100%;background:var(--acc)}
 #sheet{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);z-index:8;display:flex;align-items:flex-end}
 #sheetb{width:100%;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 0 calc(10px + env(safe-area-inset-bottom)) 0;max-height:75%;overflow:auto}
 #sheetb .sh{padding:8px 16px;font-size:13px;color:var(--mut)}
+
+#thq{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#thq input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#ths{padding:6px 14px;font-size:12px;color:var(--mut);min-height:26px}
+#thb{padding:10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;border-top:1px solid var(--line);background:var(--bar)}
+#thb button{width:100%;padding:12px;font-size:15px}
 
 #zm{position:absolute;top:0;left:0;right:0;bottom:0;background:#000000;z-index:9;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #zm img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none}
@@ -81,15 +89,17 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 </style>
 </head>
 <body>
+<div id="dbg" hidden onclick="this.hidden=true"></div>
 <script>
 window.onerror=function(m,s,l,c){
-  var t=document.getElementById('ttl');
+  var t=document.getElementById('ttl'),d=document.getElementById('dbg');
   if(t)t.textContent='오류: '+m;
-  alert(m+' @'+l+':'+c);
+  if(d){d.hidden=false;d.textContent='오류: '+m+' (줄 '+l+') · 탭하면 닫혀요'}
+  return false;
 };
 window.addEventListener('unhandledrejection',function(e){
-  var r=e.reason;
-  alert('오류: '+(r&&r.message?r.message:r));
+  var r=e.reason,d=document.getElementById('dbg');
+  if(d){d.hidden=false;d.textContent='오류: '+(r&&r.message?r.message:r)+' · 탭하면 닫혀요'}
 });
 </script>
 <div id="sb"></div>
@@ -130,7 +140,7 @@ window.addEventListener('unhandledrejection',function(e){
       <label>글자 크기<span><button id="szm">-</button><b id="szv"></b><button id="szp">+</button></span></label>
       <label>줄 간격<span><button id="lhm">-</button><b id="lhv"></b><button id="lhp">+</button></span></label>
       <label>목차 번호<select id="sTn"><option value="off">없음</option><option value="seq">순번 (1, 2, 3)</option><option value="tree">계층 (1, 1.1)</option></select></label>
-      <label>txt 숫자.제목 인식<select id="sNh"><option value="1">켜기</option><option value="0">끄기</option></select></label>
+      <label>txt 목차 인식<select id="sTm"><option value="wide">넓게 (자동, 권장)</option><option value="basic">기본 (장/화 등 키워드만)</option><option value="off">끄기 (길이로 나누기)</option></select></label>
       <label>txt 인코딩<select id="sEn"><option value="auto">자동</option><option value="utf-8">UTF-8</option><option value="euc-kr">EUC-KR</option></select></label>
     </div>
   </div>
@@ -153,6 +163,14 @@ window.addEventListener('unhandledrejection',function(e){
     <div id="lgrid"></div>
   </div>
 
+  <div id="thp" class="panel" hidden>
+    <div class="ph"><b>표지 찾기</b><button id="thx">닫기</button></div>
+    <div id="thq"><input id="thi" type="text" placeholder="책 제목으로 검색"><button id="thg">검색</button></div>
+    <div id="ths"></div>
+    <div id="thr"></div>
+    <div id="thb"><button id="tha" disabled>이 표지로 정하기</button></div>
+  </div>
+
   <div id="sheet" hidden><div id="sheetb"></div></div>
 
   <div id="zm" hidden>
@@ -163,6 +181,7 @@ window.addEventListener('unhandledrejection',function(e){
 <input id="f" type="file" class="hid">
 <input id="fa" type="file" multiple class="hid">
 <input id="fd" type="file" webkitdirectory multiple class="hid">
+<input id="fi" type="file" accept="image/*" class="hid">
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -184,7 +203,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 })();
 
 var S=lsGet('rd_set')||{};
-var DEF={size:18,lh:1.8,theme:'light',font:'serif',enc:'auto',fs:false,tocn:'seq',numhead:true};
+var DEF={size:18,lh:1.8,theme:'light',font:'serif',enc:'auto',fs:false,tocn:'seq',tocmode:'wide'};
 for(var dk in DEF){if(S[dk]===undefined)S[dk]=DEF[dk]}
 var FN={
   serif:"'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',serif",
@@ -212,13 +231,12 @@ function applySettings(){
   $('sFn').value=S.font;
   $('sEn').value=S.enc;
   $('sTn').value=S.tocn;
-  $('sNh').value=S.numhead?'1':'0';
+  $('sTm').value=S.tocmode;
   $('szv').textContent=String(S.size);
   $('lhv').textContent=S.lh.toFixed(1);
   applyFs();
   lsSet('rd_set',S);
 }
-applySettings();
 
 function decode(buf,enc){
   var u=new Uint8Array(buf),s;
@@ -234,31 +252,326 @@ function decode(buf,enc){
   return s;
 }
 
-var HEAD1=/^제?[ ]?[0-9]+[ ]?(장|화|편|회|부|권|절)([ .:)]|$)/;
-var HEAD2=/^제?[ ]?[一二三四五六七八九十百]+[ ]?(장|화|편|회|부|권|절)([ .:)]|$)/;
-var HEAD3=/^chapter[ ]?[0-9]+/i;
-var HEAD4=/^(프롤로그|에필로그|prologue|epilogue|외전|후기|작가의 말)([ .:)]|$)/i;
-var HEAD5=/^[0-9]{1,5}[ ]?[.．][ ]?[^0-9. ]/;
-var ENDP=/[.?!…"”'’)]$/;
-function isHead(s){
-  if(!s||s.length>40)return false;
-  if(HEAD1.test(s)||HEAD2.test(s)||HEAD3.test(s)||HEAD4.test(s))return true;
-  return !!S.numhead&&HEAD5.test(s)&&!ENDP.test(s);
+/* ---- txt 목차 인식 ---- */
+var HAN='一二三四五六七八九十百千〇零';
+var KU='장화편회부권절막강과章話回篇部卷';
+var KP='부권막部卷篇';
+var TERM=' .:)-–—_·]】>」』,([~';
+var ENDP=/[.?!…"”'’]$/;
+var BKO='[(<【「『〈《（［',BKC='])>】」』〉》）］';
+var SYM='◆◇■□▲△▶▷●○★☆※▣◈☞♣♠♥♦❖✦✧◎◀◁▼▽';
+var DECOA='=-_~#+'+String.fromCharCode(42);
+var ROMRE=/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/;
+var NAMED=['프롤로그','에필로그','서장','종장','서막','종막','외전','번외','특별편','후기','작가의 말','작가의말','작가 후기','작가후기','서문','머리말','맺음말','들어가며','나가며','막간','간주','저자 서문','역자 후기','감사의 말','prologue','epilogue','interlude','preface','afterword','foreword','side story','extra','intro','outro'];
+var ENW=[['part',0],['book',0],['volume',0],['vol',0],['act',0],['chapter',1],['ch',1],['episode',1],['ep',1],['section',1],['scene',1]];
+
+function inS(set,ch){return ch!==''&&set.indexOf(ch)>=0}
+function isD(ch){return ch!==''&&ch>='0'&&ch<='9'}
+function normD(s){
+  var o='',i,c;
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    o+=(c>=65296&&c<=65305)?String.fromCharCode(c-65248):s.charAt(i);
+  }
+  return o;
+}
+function hanNum(s){
+  var D={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  var U={'十':10,'百':100,'千':1000};
+  var tot=0,cur2=0,i,c;
+  for(i=0;i<s.length;i++){
+    c=s.charAt(i);
+    if(D[c]!==undefined)cur2=D[c];
+    else if(U[c]){tot+=Math.round(mul(cur2||1,U[c]));cur2=0}
+    else return -1;
+  }
+  return tot+cur2;
+}
+function digAt(s,i){
+  var j=i;
+  while(isD(s.charAt(j)))j++;
+  if(j===i||j-i>6)return null;
+  return{end:j,n:parseInt(s.slice(i,j),10)};
+}
+function runAt(s,i){
+  var r=digAt(s,i),j=i;
+  if(r)return r;
+  while(inS(HAN,s.charAt(j)))j++;
+  if(j===i||j-i>6)return null;
+  return{end:j,n:hanNum(s.slice(i,j))};
+}
+function strip(s,set){
+  var a=0,b=s.length;
+  while(a<b&&(inS(set,s.charAt(a))||s.charAt(a)===' '))a++;
+  while(b>a&&(inS(set,s.charAt(b-1))||s.charAt(b-1)===' '))b--;
+  return s.slice(a,b);
+}
+
+function styKw(s){
+  var i=0,r,j,u,nx,rest;
+  if(s.charAt(0)==='제')i=1;
+  while(s.charAt(i)===' ')i++;
+  r=runAt(s,i);
+  if(!r)return null;
+  j=r.end;
+  while(s.charAt(j)===' ')j++;
+  u=s.charAt(j);
+  if(!inS(KU,u))return null;
+  nx=s.charAt(j+1);
+  if(nx!==''&&!inS(TERM,nx))return null;
+  rest=s.slice(j+1).trim();
+  if(rest.length>12&&ENDP.test(rest))return null;
+  return{n:r.n,lv:inS(KP,u)?0:1,bare:rest.replace(/[^가-힣A-Za-z0-9]/g,'')===''};
+}
+function styEn(s){
+  var lo=s.toLowerCase(),k,w,i,c,r,nx,rest;
+  for(k=0;k<ENW.length;k++){
+    w=ENW[k][0];
+    if(lo.indexOf(w)!==0)continue;
+    i=w.length;c=lo.charAt(i);
+    if(!isD(c)&&!inS(' .#',c))continue;
+    while(inS(' .#',lo.charAt(i)))i++;
+    r=digAt(lo,i);
+    if(!r)continue;
+    nx=lo.charAt(r.end);
+    if(nx!==''&&!inS(TERM,nx))continue;
+    rest=lo.slice(r.end+1).trim();
+    if(rest.length>12&&ENDP.test(rest))return null;
+    return{n:r.n,lv:ENW[k][1],bare:rest.replace(/[^가-힣a-z0-9]/g,'')===''};
+  }
+  return null;
+}
+function styNamed(s){
+  var lo=s.toLowerCase(),k,w,c;
+  for(k=0;k<NAMED.length;k++){
+    w=NAMED[k];
+    if(lo.indexOf(w)!==0)continue;
+    c=lo.charAt(w.length);
+    if(c===''||inS(TERM,c)||isD(c)){
+      if(lo.length>12&&ENDP.test(lo))return null;
+      return{n:-1,lv:1};
+    }
+  }
+  return null;
+}
+function styMd(s){
+  var i=0,t;
+  while(s.charAt(i)==='#')i++;
+  if(i<1||i>4||s.charAt(i)!==' ')return null;
+  t=s.slice(i).trim();
+  if(!t)return null;
+  return{n:-1,lv:i-1,title:t};
+}
+function styNumT(s){
+  var r=digAt(s,0),i,d;
+  if(!r)return null;
+  i=r.end;
+  while(s.charAt(i)===' ')i++;
+  if(!inS('.．)·:',s.charAt(i)))return null;
+  i++;
+  while(s.charAt(i)===' ')i++;
+  d=s.charAt(i);
+  if(d===''||isD(d)||d==='.'||ENDP.test(s))return null;
+  return{n:r.n};
+}
+function styNumD(s){
+  var r=digAt(s,0),i,d;
+  if(!r)return null;
+  i=r.end;
+  while(s.charAt(i)===' ')i++;
+  if(!inS('-–—~',s.charAt(i)))return null;
+  i++;
+  while(s.charAt(i)===' ')i++;
+  d=s.charAt(i);
+  if(d===''||isD(d)||d==='-'||ENDP.test(s))return null;
+  return{n:r.n};
+}
+function styNumO(s){
+  var r=digAt(s,0),rest;
+  if(!r)return null;
+  rest=s.slice(r.end).trim();
+  if(rest===''||rest==='.'||rest===')')return{n:r.n};
+  return null;
+}
+function brk(s){
+  var k=BKO.indexOf(s.charAt(0)),j;
+  if(s===''||k<0)return null;
+  j=s.indexOf(BKC.charAt(k),1);
+  if(j<2)return null;
+  return{inner:s.slice(1,j).trim(),rest:s.slice(j+1).trim()};
+}
+function styBrk(s){
+  var b=brk(s),r;
+  if(!b)return null;
+  r=digAt(b.inner,0);
+  if(!r||r.end!==b.inner.length)return null;
+  if(ENDP.test(b.rest))return null;
+  return{n:r.n};
+}
+function styWrap(s){
+  var b=brk(s);
+  if(!b||b.rest!==''||b.inner===''||ENDP.test(b.inner)||b.inner.length>30)return null;
+  if(digAt(b.inner,0))return null;
+  return{n:-1,title:b.inner};
+}
+function romVal(t){
+  var V={I:1,V:5,X:10,L:50,C:100,D:500,M:1000},n=0,i,a,b;
+  for(i=0;i<t.length;i++){
+    a=V[t.charAt(i)];
+    b=V[t.charAt(i+1)]||0;
+    n+=a<b?-a:a;
+  }
+  return n;
+}
+function styRom(s){
+  var c=s.charCodeAt(0),i=0,t,nx,rest;
+  if(c>=8544&&c<=8555)return(s.length<=1||inS('.) ',s.charAt(1)))?{n:c-8543}:null;
+  while(i<s.length&&inS('IVXLCDM',s.charAt(i)))i++;
+  if(i<1||i>6)return null;
+  t=s.slice(0,i);nx=s.charAt(i);
+  if(!ROMRE.test(t))return null;
+  if(nx!==''&&nx!=='.'&&nx!==')'&&nx!==':')return null;
+  rest=s.slice(i+1).trim();
+  if(rest.length>0&&ENDP.test(rest))return null;
+  return{n:romVal(t)};
+}
+function styCirc(s){
+  var c=s.charCodeAt(0);
+  if(c>=9312&&c<=9331)return{n:c-9311};
+  if(c>=9332&&c<=9351)return{n:c-9331};
+  if(c>=10102&&c<=10111)return{n:c-10101};
+  return null;
+}
+function stySuf(s){
+  var m=s.length,u=s.charAt(m-1),j;
+  if(m<4||!inS('화회장편話',u))return null;
+  j=m-1;
+  while(isD(s.charAt(j-1)))j--;
+  if(j===m-1||m-1-j>5||s.charAt(j-1)!==' ')return null;
+  return{n:parseInt(s.slice(j,m-1),10)};
+}
+function styDeco(s){
+  var t,c=s.charAt(0),a=0,b=0,i;
+  if(inS(SYM,c)){
+    t=strip(s,SYM);
+    if(t&&t.length<=30&&!ENDP.test(t))return{n:-1,title:t};
+    return null;
+  }
+  if(inS(DECOA,c)){
+    while(inS(DECOA,s.charAt(a)))a++;
+    i=s.length;
+    while(i>0&&inS(DECOA,s.charAt(i-1))){b++;i--}
+    if(a<3||b<3)return null;
+    t=strip(s,DECOA);
+    if(t&&t.length<=30)return{n:-1,title:t};
+  }
+  return null;
+}
+function styLone(s,i,bk){
+  if(!bk(i-1)||!bk(i+1))return null;
+  if(s.length>25||ENDP.test(s))return null;
+  if(/["“”'‘’?!,]/.test(s))return null;
+  return{n:-1};
+}
+
+var STY=[
+  {st:1,f:styKw},{st:1,f:styEn},{st:1,f:styNamed},{st:1,f:styMd},
+  {min:200,seq:1,f:styNumT},{min:200,seq:1,f:styNumD},{min:300,seq:2,f:styNumO},
+  {min:200,seq:1,f:styBrk},{min:300,seq:1,f:styRom},{min:200,seq:1,f:styCirc},
+  {min:200,seq:1,f:stySuf},{min:800,f:styDeco},{min:1500,f:styWrap},{min:800,last:1,f:styLone}
+];
+
+function okSty(a,sy){
+  var m=a.length,i,g=[],inc=0,cons=0,hn=0;
+  if(m<3)return false;
+  for(i=1;i<m;i++)g.push(a[i].pos-a[i-1].pos);
+  g.sort(function(x,y){return x-y});
+  if(g[g.length>>1]<sy.min)return false;
+  if(sy.seq){
+    for(i=0;i<m;i++){if(a[i].n>=0)hn++}
+    if(hn<mul(m,0.8))return false;
+    for(i=1;i<m;i++){
+      if(a[i].n>a[i-1].n)inc++;
+      if(a[i].n===a[i-1].n+1)cons++;
+    }
+    return sy.seq===2?cons>=mul(m-1,0.8):inc>=mul(m-1,0.7);
+  }
+  return true;
+}
+
+function findHeads(lines){
+  var n=lines.length,pos=[],p=0,i,k,res=[],r,s,sty,basic=(S.tocmode==='basic');
+  for(i=0;i<n;i++){pos.push(p);p+=lines[i].length+1}
+  var bk=function(j){return j<0||j>=n||lines[j].trim()===''};
+  for(k=0;k<STY.length;k++)res.push([]);
+  for(i=0;i<n;i++){
+    s=lines[i].trim();
+    if(!s||s.length>40)continue;
+    s=normD(s);
+    for(k=0;k<STY.length;k++){
+      sty=STY[k];
+      if(basic&&!sty.st)continue;
+      r=sty.f(s,i,bk);
+      if(r)res[k].push({i:i,pos:pos[i],n:r.n,lv:r.lv===undefined?1:r.lv,bare:!!r.bare,title:r.title||lines[i].trim()});
+    }
+  }
+  var strongN=0,pick={},cnt=0,best=-1;
+  function add(a){a.forEach(function(e){if(!pick[e.i]){pick[e.i]=e;cnt++}})}
+  function addStrong(){for(var q=0;q<STY.length;q++){if(STY[q].st)add(res[q])}}
+  for(k=0;k<STY.length;k++){if(STY[k].st)strongN+=res[k].length}
+  if(!basic){
+    for(k=0;k<STY.length;k++){
+      if(STY[k].st||STY[k].last)continue;
+      if(okSty(res[k],STY[k])&&(best<0||res[k].length>res[best].length))best=k;
+    }
+  }
+  if(best>=0&&(strongN<2||res[best].length>strongN)){
+    addStrong();add(res[best]);
+  }else if(strongN>=2){
+    addStrong();
+  }
+  if(cnt<2&&!basic){
+    k=STY.length-1;
+    if(okSty(res[k],STY[k])){addStrong();add(res[k])}
+  }
+  if(cnt<2)return[];
+  var out=[],key,lvs=[];
+  for(key in pick)out.push(pick[key]);
+  out.sort(function(a,b){return a.i-b.i});
+  out.forEach(function(e){if(lvs.indexOf(e.lv)<0)lvs.push(e.lv)});
+  lvs.sort(function(a,b){return a-b});
+  out.forEach(function(e){e.lv=lvs.indexOf(e.lv)});
+  return out;
 }
 var MAXLEN=12000;
 
 function buildTxt(buf,name){
   var t=decode(buf,S.enc).split(CR+NL).join(NL).split(CR).join(NL);
   var lines=t.split(NL);
-  var secs=[],cu={title:null,lines:[]},nHead=0;
-  lines.forEach(function(ln){
-    var s=ln.trim();
-    if(isHead(s)){secs.push(cu);cu={title:s,lines:[ln]};nHead++}
-    else cu.lines.push(ln);
+  var heads=S.tocmode==='off'?[]:findHeads(lines);
+  var hm={};
+  heads.forEach(function(h){hm[h.i]=h});
+  var useHead=heads.length>=2;
+  var secs=[],cu={title:null,hl:null,lv:0,lines:[]};
+  lines.forEach(function(ln,i){
+    var h=hm[i],j,tt,ti;
+    if(h){
+      secs.push(cu);
+      ti=h.title;
+      if(h.bare){
+        for(j=i+1;j<lines.length&&j<=i+3;j++){
+          tt=lines[j].trim();
+          if(tt){
+            if(!hm[j]&&tt.length<=30&&!ENDP.test(tt))ti=ti+' '+tt;
+            break;
+          }
+        }
+      }
+      cu={title:ti,hl:ln.trim(),lv:h.lv,lines:[ln]};
+    }else cu.lines.push(ln);
   });
   secs.push(cu);
-  var useHead=nHead>=2;
-  if(!useHead)secs=[{title:null,lines:lines}];
+  if(!useHead)secs=[{title:null,hl:null,lv:0,lines:lines}];
   var chs=[],toc=[],k=0;
   secs.forEach(function(sec){
     var acc=[],len=0,part=0;
@@ -275,8 +588,8 @@ function buildTxt(buf,name){
         title='구간 '+k;
         isFirst=true;
       }
-      chs.push({title:title,text:tx,weight:tx.length+1,head:(useHead&&part===0&&!!sec.title)});
-      if(isFirst)toc.push({title:title,ch:chs.length-1,lv:0,frag:null});
+      chs.push({title:title,text:tx,weight:tx.length+1,head:(useHead&&part===0&&!!sec.title),hl:sec.hl});
+      if(isFirst)toc.push({title:title,ch:chs.length-1,lv:sec.lv||0,frag:null});
       part++;
     }
     sec.lines.forEach(function(ln){
@@ -286,7 +599,7 @@ function buildTxt(buf,name){
     flush();
   });
   if(!chs.length){
-    chs.push({title:'본문',text:t,weight:t.length+1,head:false});
+    chs.push({title:'본문',text:t,weight:t.length+1,head:false,hl:null});
     toc.push({title:'본문',ch:0,lv:0,frag:null});
   }
   var dot=name.lastIndexOf('.');
@@ -466,7 +779,7 @@ async function renderCh(i,my){
       var s=l.trim();
       if(!s)return;
       var el;
-      if(!used&&c.head&&s===c.title){el=document.createElement('h2');used=true}
+      if(!used&&c.head&&s===c.hl){el=document.createElement('h2');used=true}
       else el=document.createElement('p');
       el.textContent=s;
       fr.appendChild(el);
@@ -575,4 +888,842 @@ function updateInfo(){
   var ps=mul(pr,100).toFixed(1)+'%';
   $('pc').textContent=ps;
   if(!drag)sl.value=String(Math.round(mul(pr,1000)));
-  $('ch
+  $('ch').textContent=c.title||'';
+  $('pn').textContent=(page+1)+' / '+pages;
+  $('fsi').textContent=(page+1)+' / '+pages+'  ·  '+ps;
+  lsSet('rd_pos_'+book.key,{ch:cur,f:pages>1?page/pages:0,p:pr});
+}
+function next(){
+  if(!book)return;
+  if(ov)hideOv();
+  if(page<pages-1)setPage(page+1);
+  else if(cur<book.chs.length-1)go(cur+1,0);
+}
+function prev(){
+  if(!book)return;
+  if(ov)hideOv();
+  if(page>0)setPage(page-1);
+  else if(cur>0)go(cur-1,'last');
+}
+function seek(v){
+  if(!book)return;
+  var t=mul(v/1000,book.total),i=0;
+  while(i<book.chs.length-1&&book.chs[i].cum+book.chs[i].weight<=t)i++;
+  var c=book.chs[i];
+  var f=c.weight?(t-c.cum)/c.weight:0;
+  go(i,{f:Math.min(0.999,Math.max(0,f))});
+}
+
+function buildTocList(){
+  var box=$('tocl'),cn=[];
+  box.innerHTML='';
+  book.toc.forEach(function(t,i){
+    var lv=Math.min(t.lv||0,4),pre='',j;
+    cn.length=lv+1;
+    for(j=0;j<=lv;j++){if(!cn[j])cn[j]=0}
+    cn[lv]++;
+    if(S.tocn==='seq')pre=(i+1)+'. ';
+    else if(S.tocn==='tree')pre=cn.join('.')+' ';
+    var b=document.createElement('button');
+    b.className='ti';
+    b.textContent=pre+(t.title||('항목 '+(i+1)));
+    b.style.paddingLeft=(16+mul(lv,18))+'px';
+    b.onclick=function(){$('tocp').hidden=true;go(t.ch,0,t.frag)};
+    box.appendChild(b);
+  });
+}
+function openToc(){
+  if(!book)return;
+  var items=$('tocl').children,idx=-1,i;
+  for(i=0;i<book.toc.length;i++){if(book.toc[i].ch<=cur)idx=i}
+  for(i=0;i<book.toc.length;i++){if(book.toc[i].ch===cur){idx=i;break}}
+  for(i=0;i<items.length;i++){items[i].classList.toggle('on',i===idx)}
+  $('tocp').hidden=false;
+  if(items[idx])items[idx].scrollIntoView({block:'center'});
+}
+
+async function openBuf(buf,name,size){
+  raw={buf:buf,name:name};
+  var isEpub=name.toLowerCase().slice(-5)==='.epub';
+  var b=isEpub?await buildEpub(buf,{name:name,size:size}):buildTxt(buf,name);
+  startBook(finishBook(b),null);
+}
+async function openFile(f){
+  try{
+    var buf=await f.arrayBuffer();
+    await openBuf(buf,f.name,f.size);
+  }catch(e){
+    alert('파일을 열 수 없어요. 손상됐거나 DRM이 걸린 epub일 수 있어요. ('+e.message+')');
+  }
+}
+function startBook(b,pos){
+  book=b;
+  $('ttl').textContent=b.title;
+  $('empty').hidden=true;
+  buildTocList();
+  applyFs();
+  var p=pos||lsGet('rd_pos_'+b.key);
+  page=0;
+  if(p&&typeof p.ch==='number'&&p.ch<b.chs.length)go(p.ch,{f:p.f||0});
+  else go(0,0);
+}
+function reparse(){
+  if(book&&book.type==='txt'&&raw){
+    var c=book.chs[cur];
+    var nb=finishBook(buildTxt(raw.buf,raw.name));
+    var fr=pages>1?page/pages:0;
+    var target=mul((c.cum+mul(c.weight,fr))/book.total,nb.total);
+    var i=0;
+    while(i<nb.chs.length-1&&nb.chs[i].cum+nb.chs[i].weight<=target)i++;
+    var ff=(target-nb.chs[i].cum)/nb.chs[i].weight;
+    startBook(nb,{ch:i,f:Math.min(0.999,Math.max(0,ff))});
+  }
+}
+
+$('f').onchange=function(e){
+  var f=e.target.files[0];
+  e.target.value='';
+  if(f){$('libp').hidden=true;openFile(f)}
+};
+$('bToc').onclick=openToc;
+$('tocx').onclick=function(){$('tocp').hidden=true};
+$('bSet').onclick=function(){$('setp').hidden=false};
+$('setx').onclick=function(){$('setp').hidden=true};
+$('bFs').onclick=function(){
+  S.fs=!S.fs;
+  ov=false;
+  applySettings();
+  relayout();
+};
+$('sTh').onchange=function(){S.theme=this.value;applySettings()};
+$('sFn').onchange=function(){S.font=this.value;applySettings();relayout()};
+$('szm').onclick=function(){S.size=Math.max(12,S.size-1);applySettings();relayout()};
+$('szp').onclick=function(){S.size=Math.min(34,S.size+1);applySettings();relayout()};
+$('lhm').onclick=function(){S.lh=Math.max(1.3,Number((S.lh-0.1).toFixed(1)));applySettings();relayout()};
+$('lhp').onclick=function(){S.lh=Math.min(2.6,Number((S.lh+0.1).toFixed(1)));applySettings();relayout()};
+$('sTn').onchange=function(){S.tocn=this.value;applySettings();if(book)buildTocList()};
+$('sTm').onchange=function(){S.tocmode=this.value;applySettings();reparse()};
+$('sEn').onchange=function(){S.enc=this.value;applySettings();reparse()};
+
+sl.addEventListener('input',function(){
+  drag=true;
+  $('pc').textContent=(sl.value/10).toFixed(1)+'%';
+});
+sl.addEventListener('change',function(){
+  drag=false;
+  seek(parseInt(sl.value,10));
+});
+
+var vp=$('vp'),tx0=0,ty0=0,swiped=false;
+vp.addEventListener('touchstart',function(e){
+  tx0=e.touches[0].clientX;
+  ty0=e.touches[0].clientY;
+},{passive:true});
+vp.addEventListener('touchend',function(e){
+  var t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)+Math.abs(dy)/2){
+    if(dx<0)next();else prev();
+    swiped=true;
+    setTimeout(function(){swiped=false},350);
+  }
+},{passive:true});
+vp.addEventListener('click',function(e){
+  if(swiped||!book)return;
+  if(S.fs&&ov){hideOv();return}
+  if(e.target.tagName==='IMG'){zOpen(e.target.src);return}
+  var a=e.target.closest?e.target.closest('a'):null;
+  if(a){
+    e.preventDefault();
+    var h=a.getAttribute('href')||'';
+    if(book.type==='epub'&&h&&!/^[a-z][a-z0-9+.-]{0,20}:/i.test(h)){
+      var parts=h.split('#'),pth=parts[0],fr=parts[1];
+      var full=pth?resolve(book.chs[cur].path,pth):book.chs[cur].path;
+      var i,found=-1;
+      for(i=0;i<book.chs.length;i++){if(book.chs[i].path===full){found=i;break}}
+      var frag=null;
+      if(fr){frag=fr;try{frag=decodeURIComponent(fr)}catch(e2){}}
+      if(found>=0)go(found,0,frag);
+    }
+    return;
+  }
+  var r=vp.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(S.fs){
+    if(x<0.3)prev();
+    else if(x>0.7)next();
+    else showOv();
+  }else{
+    if(x<0.35)prev();else next();
+  }
+});
+
+var zs=1,zx0=0,zy0=0,zd=0,zS=1,pt=null,lastTap=0,zm=$('zm');
+function zApply(){$('zi').style.transform='translate('+zx0+'px,'+zy0+'px) scale('+zs+')'}
+function zOpen(src){$('zi').src=src;zs=1;zx0=0;zy0=0;zApply();zm.hidden=false}
+function zClose(){zm.hidden=true;$('zi').removeAttribute('src')}
+function zDist(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+$('zx').onclick=zClose;
+zm.addEventListener('click',function(e){if(e.target===zm)zClose()});
+zm.addEventListener('touchstart',function(e){
+  if(e.touches.length===2){zd=zDist(e);zS=zs;pt=null}
+  else if(e.touches.length===1){
+    pt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    var n=Date.now();
+    if(n-lastTap<300&&e.target.id==='zi'){
+      zs=zs>1?1:2.5;
+      if(zs===1){zx0=0;zy0=0}
+      zApply();
+      lastTap=0;
+    }else lastTap=n;
+  }
+},{passive:true});
+zm.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  if(e.touches.length===2&&zd){
+    zs=Math.max(1,Math.min(6,mul(zS,zDist(e))/zd));
+    if(zs===1){zx0=0;zy0=0}
+    zApply();
+  }else if(e.touches.length===1&&pt&&zs>1){
+    var t=e.touches[0];
+    zx0+=t.clientX-pt.x;
+    zy0+=t.clientY-pt.y;
+    pt={x:t.clientX,y:t.clientY};
+    zApply();
+  }
+},{passive:false});
+zm.addEventListener('touchend',function(e){
+  if(e.touches.length<2)zd=0;
+  if(e.touches.length===1)pt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+});
+zm.addEventListener('wheel',function(e){
+  e.preventDefault();
+  zs=Math.max(1,Math.min(6,mul(zs,e.deltaY<0?1.15:0.87)));
+  if(zs===1){zx0=0;zy0=0}
+  zApply();
+},{passive:false});
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    zClose();
+    $('tocp').hidden=true;$('setp').hidden=true;$('sheet').hidden=true;$('libp').hidden=true;$('thp').hidden=true;
+    return;
+  }
+  if(!zm.hidden||!$('tocp').hidden||!$('setp').hidden||!$('libp').hidden||!$('thp').hidden)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev()}
+});
+var rt=null;
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(relayout,150)});
+window.addEventListener('orientationchange',function(){clearTimeout(rt);rt=setTimeout(relayout,300)});
+
+applySettings();
+window.__core=1;
+</script>
+
+<script>
+var DB=null;
+var L={path:'',files:[],folders:[],sort:lsGet('rd_sort')||'title'};
+var lp=lsGet('rd_lp');
+if(typeof lp==='string')L.path=lp;
+var TH={f:null,sel:null};
+
+function dbOpen(){
+  return new Promise(function(res,rej){
+    var r=indexedDB.open('reader_lib',1);
+    r.onupgradeneeded=function(){
+      var d=r.result;
+      d.createObjectStore('files',{keyPath:'id',autoIncrement:true});
+      d.createObjectStore('data');
+      d.createObjectStore('folders',{keyPath:'path'});
+    };
+    r.onsuccess=function(){DB=r.result;res(DB)};
+    r.onerror=function(){rej(r.error)};
+  });
+}
+async function ensureDb(){if(!DB)await dbOpen()}
+function req(r){
+  return new Promise(function(res,rej){
+    r.onsuccess=function(){res(r.result)};
+    r.onerror=function(){rej(r.error)};
+  });
+}
+function store(name,mode){return DB.transaction(name,mode).objectStore(name)}
+function putMeta(rec){return req(store('files','readwrite').put(rec))}
+function putBook(rec,blob){
+  return new Promise(function(res,rej){
+    var tx=DB.transaction(['files','data'],'readwrite');
+    var r=tx.objectStore('files').add(rec);
+    r.onsuccess=function(){tx.objectStore('data').put(blob,r.result)};
+    tx.oncomplete=function(){res()};
+    tx.onerror=function(){rej(tx.error)};
+    tx.onabort=function(){rej(tx.error||new Error('저장 공간이 부족할 수 있어요'))};
+  });
+}
+function delBook(id){
+  return new Promise(function(res,rej){
+    var tx=DB.transaction(['files','data'],'readwrite');
+    tx.objectStore('files').delete(id);
+    tx.objectStore('data').delete(id);
+    tx.oncomplete=function(){res()};
+    tx.onerror=function(){rej(tx.error)};
+  });
+}
+async function loadLib(){
+  await ensureDb();
+  L.files=await req(store('files','readonly').getAll());
+  L.folders=await req(store('folders','readonly').getAll());
+}
+
+function joinPath(a,b){return a&&b?a+'/'+b:(a||b)}
+function parentOf(p){var i=p.lastIndexOf('/');return i<0?'':p.slice(0,i)}
+function baseName(p){var i=p.lastIndexOf('/');return i<0?p:p.slice(i+1)}
+function nat(a,b){return String(a).localeCompare(String(b),'ko',{numeric:true})}
+function allFolders(){
+  var m={};
+  function add(p){while(p){m[p]=1;p=parentOf(p)}}
+  L.files.forEach(function(f){add(f.path)});
+  L.folders.forEach(function(f){add(f.path)});
+  return Object.keys(m);
+}
+function countIn(p){
+  var n=0;
+  L.files.forEach(function(f){if(f.path===p||f.path.indexOf(p+'/')===0)n++});
+  return n;
+}
+function fmtSize(n){
+  return n<1048576?Math.max(1,Math.round(n/1024))+'KB':(n/1048576).toFixed(1)+'MB';
+}
+function pctOf(f){
+  var p=lsGet('rd_pos_'+f.name+'_'+f.size);
+  return p&&typeof p.p==='number'?p.p:0;
+}
+
+function genThumb(title,tag){
+  var c=document.createElement('canvas');c.width=150;c.height=200;
+  var x=c.getContext('2d'),h=0,i;
+  for(i=0;i<title.length;i++)h=(mul(h,31)+title.charCodeAt(i))%360;
+  x.fillStyle='hsl('+h+',35%,38%)';x.fillRect(0,0,150,200);
+  x.fillStyle='rgba(255,255,255,0.12)';x.fillRect(0,0,10,200);
+  x.fillStyle='#ffffff';x.font='bold 17px sans-serif';x.textBaseline='top';
+  var line='',ls=[],t;
+  for(i=0;i<title.length;i++){
+    t=line+title.charAt(i);
+    if(x.measureText(t).width>112){ls.push(line);line=title.charAt(i)}
+    else line=t;
+  }
+  ls.push(line);
+  ls.slice(0,5).forEach(function(l,j){x.fillText(l,18,26+mul(j,24))});
+  x.font='11px sans-serif';x.fillStyle='rgba(255,255,255,0.75)';
+  x.fillText(tag,18,176);
+  return c.toDataURL('image/jpeg',0.8);
+}
+function thumbFromBytes(data,mt){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(new Blob([data],{type:mt}));
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var W=150,H=200,c=document.createElement('canvas');
+        c.width=W;c.height=H;
+        var x=c.getContext('2d'),iw=im.naturalWidth,ih=im.naturalHeight;
+        if(!iw||!ih){URL.revokeObjectURL(u);rej(new Error('img'));return}
+        var k=Math.max(W/iw,H/ih),dw=mul(iw,k),dh=mul(ih,k);
+        x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+        x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+        URL.revokeObjectURL(u);
+        res(c.toDataURL('image/jpeg',0.82));
+      }catch(e){URL.revokeObjectURL(u);rej(e)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
+    im.src=u;
+  });
+}
+async function epubMeta(buf){
+  var z=await unzip(buf),P=new DOMParser();
+  var cx=P.parseFromString(await text(z,'META-INF/container.xml'),'application/xml');
+  var opfPath=cx.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  var opf=P.parseFromString(await text(z,opfPath),'application/xml');
+  var tEl=opf.getElementsByTagName('dc:title')[0]||opf.getElementsByTagName('title')[0];
+  var title=tEl?tEl.textContent.trim():'';
+  var items=Array.prototype.slice.call(opf.getElementsByTagName('item'));
+  var cover=null,i;
+  items.forEach(function(it){
+    var pr=' '+(it.getAttribute('properties')||'')+' ';
+    if(!cover&&pr.indexOf(' cover-image ')>=0)cover=it;
+  });
+  if(!cover){
+    var metas=opf.getElementsByTagName('meta');
+    for(i=0;i<metas.length;i++){
+      if(metas[i].getAttribute('name')==='cover'){
+        var cid=metas[i].getAttribute('content');
+        items.forEach(function(it){if(!cover&&it.getAttribute('id')===cid)cover=it});
+        break;
+      }
+    }
+  }
+  if(!cover){
+    items.forEach(function(it){
+      var mt=it.getAttribute('media-type')||'';
+      var key=(it.getAttribute('id')||'')+' '+(it.getAttribute('href')||'');
+      if(!cover&&mt.indexOf('image/')===0&&/cover/i.test(key))cover=it;
+    });
+  }
+  var thumb=null;
+  if(cover){
+    try{
+      var hp=resolve(opfPath,cover.getAttribute('href'));
+      var data=await readEntry(z,hp);
+      if(data)thumb=await thumbFromBytes(data,cover.getAttribute('media-type')||mime(hp));
+    }catch(e){thumb=null}
+  }
+  return{title:title,thumb:thumb};
+}
+
+async function addOne(f,dir,isE){
+  var buf=await f.arrayBuffer();
+  var title=f.name.replace(/[.][^.]+$/,''),thumb=null,m,gt;
+  if(isE){
+    try{
+      m=await epubMeta(buf);
+      if(m.title)title=m.title;
+      thumb=m.thumb;
+    }catch(e){}
+  }
+  gt=genThumb(title,isE?'EPUB':'TXT');
+  var rec={name:f.name,path:dir,size:f.size,added:Date.now(),opened:0,type:isE?'epub':'txt',title:title,thumb:thumb||gt,gt:gt,auto:!thumb};
+  await putBook(rec,new Blob([buf]));
+}
+async function importFiles(list){
+  try{await ensureDb()}catch(e){alert('서재 저장소를 열 수 없어요. ('+e.message+')');return}
+  var el=$('lst'),ok=0,dup=0,bad=0,lastErr='',i;
+  for(i=0;i<list.length;i++){
+    var f=list[i],low=f.name.toLowerCase();
+    var isE=low.slice(-5)==='.epub',isT=low.slice(-4)==='.txt';
+    if(!isE&&!isT){bad++;continue}
+    var rel=f.webkitRelativePath||'',dir=L.path;
+    if(rel){
+      var ps=rel.split('/');
+      ps.pop();
+      dir=joinPath(L.path,ps.join('/'));
+    }
+    var ex=false,q;
+    for(q=0;q<L.files.length;q++){
+      if(L.files[q].path===dir&&L.files[q].name===f.name&&L.files[q].size===f.size){ex=true;break}
+    }
+    if(ex){dup++;continue}
+    el.textContent='가져오는 중 '+(i+1)+' / '+list.length+' · '+f.name;
+    try{
+      await addOne(f,dir,isE);
+      ok++;
+      L.files.push({name:f.name,path:dir,size:f.size});
+    }catch(e){bad++;lastErr=e&&e.message?e.message:''}
+  }
+  await loadLib();
+  renderLib();
+  el.textContent='추가 '+ok+'개'+(dup?' · 이미 있음 '+dup:'')+(bad?' · 실패/건너뜀 '+bad:'')+(lastErr?' ('+lastErr+')':'');
+}
+
+function cmpFn(){
+  var s=L.sort;
+  return function(a,b){
+    var d=0;
+    if(s==='title')d=nat(a.title,b.title);
+    else if(s==='titleD')d=nat(b.title,a.title);
+    else if(s==='read')d=(b.opened||0)-(a.opened||0);
+    else if(s==='added')d=b.added-a.added;
+    else if(s==='addedOld')d=a.added-b.added;
+    else if(s==='size')d=b.size-a.size;
+    else if(s==='prog')d=pctOf(b)-pctOf(a);
+    return d!==0?d:nat(a.title,b.title);
+  };
+}
+
+function sheet(title,items){
+  var b=$('sheetb');
+  b.innerHTML='';
+  if(title){
+    var h=document.createElement('div');
+    h.className='sh';
+    h.textContent=title;
+    b.appendChild(h);
+  }
+  items.forEach(function(it){
+    var x=document.createElement('button');
+    x.className='ti';
+    x.textContent=it.label;
+    if(it.on)x.classList.add('on');
+    x.onclick=function(){closeSheet();if(it.fn)it.fn()};
+    b.appendChild(x);
+  });
+  var c=document.createElement('button');
+  c.className='ti';
+  c.textContent='취소';
+  c.onclick=closeSheet;
+  b.appendChild(c);
+  $('sheet').hidden=false;
+}
+function closeSheet(){$('sheet').hidden=true}
+$('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet()});
+
+function goPath(p){
+  L.path=p;
+  lsSet('rd_lp',p);
+  renderLib();
+  $('lgrid').scrollTop=0;
+}
+function crumb(label,path){
+  var cb=$('lcrumb');
+  if(cb.children.length){
+    var s=document.createElement('span');
+    s.textContent=' / ';
+    cb.appendChild(s);
+  }
+  var b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=function(){goPath(path)};
+  cb.appendChild(b);
+}
+function mkMenu(fn){
+  var m=document.createElement('button');
+  m.className='mn';
+  m.textContent='⋯';
+  m.onclick=function(e){e.stopPropagation();fn()};
+  return m;
+}
+function folderCard(p){
+  var d=document.createElement('div');
+  d.className='card';
+  var th=document.createElement('div');
+  th.className='th';
+  var ic=document.createElement('div');
+  ic.className='thi';
+  ic.style.fontSize='44px';
+  ic.textContent='📁';
+  th.appendChild(ic);
+  th.appendChild(mkMenu(function(){folderMenu(p)}));
+  d.appendChild(th);
+  var nm=document.createElement('div');
+  nm.className='nm';
+  nm.textContent=baseName(p);
+  d.appendChild(nm);
+  var sb=document.createElement('div');
+  sb.className='sub';
+  sb.textContent=countIn(p)+'개 파일';
+  d.appendChild(sb);
+  d.onclick=function(){goPath(p)};
+  return d;
+}
+function fileCard(f){
+  var d=document.createElement('div');
+  d.className='card';
+  var th=document.createElement('div');
+  th.className='th';
+  var im=document.createElement('img');
+  im.className='thi';
+  im.alt='';
+  im.onerror=function(){im.onerror=null;if(f.gt)im.src=f.gt};
+  im.src=f.thumb||f.gt||'';
+  th.appendChild(im);
+  var pc=pctOf(f);
+  if(pc>0){
+    var pb=document.createElement('div');
+    pb.className='pbar';
+    var bi=document.createElement('i');
+    bi.style.width=Math.min(100,mul(pc,100))+'%';
+    pb.appendChild(bi);
+    th.appendChild(pb);
+  }
+  th.appendChild(mkMenu(function(){fileMenu(f)}));
+  d.appendChild(th);
+  var nm=document.createElement('div');
+  nm.className='nm';
+  nm.textContent=f.title;
+  d.appendChild(nm);
+  var sb=document.createElement('div');
+  sb.className='sub';
+  sb.textContent=fmtSize(f.size)+(pc>0?' · '+(pc>=0.99?'완독':Math.round(mul(pc,100))+'%'):'');
+  d.appendChild(sb);
+  d.onclick=function(){openLib(f)};
+  return d;
+}
+function renderLib(){
+  var cb=$('lcrumb'),grid=$('lgrid'),acc='';
+  cb.innerHTML='';
+  grid.innerHTML='';
+  if(L.path&&allFolders().indexOf(L.path)<0)L.path='';
+  crumb('서재','');
+  (L.path?L.path.split('/'):[]).forEach(function(p){acc=joinPath(acc,p);crumb(p,acc)});
+  cb.scrollLeft=cb.scrollWidth;
+  $('lSort').value=L.sort;
+  var subs=allFolders().filter(function(p){return parentOf(p)===L.path});
+  subs.sort(function(a,b){return nat(baseName(a),baseName(b))});
+  var fl=L.files.filter(function(f){return f.path===L.path});
+  fl.sort(cmpFn());
+  subs.forEach(function(p){grid.appendChild(folderCard(p))});
+  fl.forEach(function(f){grid.appendChild(fileCard(f))});
+  if(!subs.length&&!fl.length){
+    var em=document.createElement('div');
+    em.style.cssText='grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;font-size:14px';
+    em.textContent='비어 있어요. 오른쪽 위 + 추가 로 파일이나 폴더를 넣어 보세요.';
+    grid.appendChild(em);
+  }
+}
+async function showLib(){
+  try{
+    await loadLib();
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e2){}
+    $('libp').hidden=false;
+    renderLib();
+  }catch(e){
+    alert('서재를 열 수 없어요. ('+(e&&e.message?e.message:e)+')');
+  }
+}
+async function openLib(f){
+  try{
+    var blob=await req(store('data','readonly').get(f.id));
+    if(!blob){alert('저장된 파일 데이터를 찾을 수 없어요.');return}
+    var buf=await new Response(blob).arrayBuffer();
+    f.opened=Date.now();
+    putMeta(f).catch(function(){});
+    $('libp').hidden=true;
+    await openBuf(buf,f.name,f.size);
+  }catch(e){
+    alert('파일을 열 수 없어요. ('+(e&&e.message?e.message:e)+')');
+  }
+}
+function fileMenu(f){
+  sheet(f.title,[
+    {label:'열기',fn:function(){openLib(f)}},
+    {label:f.auto?'표지 찾기 (표지 없음)':'표지 바꾸기',fn:function(){thumbMenu(f)}},
+    {label:'제목 바꾸기',fn:async function(){
+      var t=prompt('새 제목',f.title);
+      if(t&&t.trim()){f.title=t.trim();await putMeta(f);renderLib()}
+    }},
+    {label:'폴더 이동',fn:function(){moveFile(f)}},
+    {label:'서재에서 삭제',fn:async function(){
+      if(!confirm('"'+f.title+'" 을(를) 서재에서 삭제할까요? (기기 원본 파일은 그대로예요)'))return;
+      await delBook(f.id);
+      await loadLib();
+      renderLib();
+    }}
+  ]);
+}
+function moveFile(f){
+  var list=[{label:'서재 (최상위)',on:f.path==='',fn:function(){doMove(f,'')}}];
+  var fs=allFolders();
+  fs.sort(nat);
+  fs.forEach(function(p){list.push({label:p,on:f.path===p,fn:function(){doMove(f,p)}})});
+  sheet('이동할 폴더 선택',list);
+}
+async function doMove(f,p){
+  f.path=p;
+  await putMeta(f);
+  renderLib();
+}
+function folderMenu(p){
+  sheet(baseName(p),[
+    {label:'열기',fn:function(){goPath(p)}},
+    {label:'이름 바꾸기',fn:function(){renameFolder(p)}},
+    {label:'폴더 삭제',fn:function(){deleteFolder(p)}}
+  ]);
+}
+async function renameFolder(p){
+  var nm=prompt('폴더 이름',baseName(p));
+  if(!nm)return;
+  nm=nm.trim();
+  if(!nm||nm.indexOf('/')>=0||nm===baseName(p))return;
+  var np=joinPath(parentOf(p),nm);
+  if(allFolders().indexOf(np)>=0){alert('같은 이름의 폴더가 이미 있어요.');return}
+  var i,f,fo;
+  for(i=0;i<L.files.length;i++){
+    f=L.files[i];
+    if(f.path===p||f.path.indexOf(p+'/')===0){
+      f.path=np+f.path.slice(p.length);
+      await putMeta(f);
+    }
+  }
+  for(i=0;i<L.folders.length;i++){
+    fo=L.folders[i];
+    if(fo.path===p||fo.path.indexOf(p+'/')===0){
+      await req(store('folders','readwrite').delete(fo.path));
+      await req(store('folders','readwrite').put({path:np+fo.path.slice(p.length)}));
+    }
+  }
+  await loadLib();
+  renderLib();
+}
+async function deleteFolder(p){
+  var n=countIn(p);
+  if(!confirm('"'+baseName(p)+'" 폴더와 안의 파일 '+n+'개를 서재에서 삭제할까요? (기기 원본 파일은 그대로예요)'))return;
+  var i,f,fo;
+  for(i=0;i<L.files.length;i++){
+    f=L.files[i];
+    if(f.path===p||f.path.indexOf(p+'/')===0)await delBook(f.id);
+  }
+  for(i=0;i<L.folders.length;i++){
+    fo=L.folders[i];
+    if(fo.path===p||fo.path.indexOf(p+'/')===0)await req(store('folders','readwrite').delete(fo.path));
+  }
+  await loadLib();
+  renderLib();
+}
+async function newFolder(){
+  var nm=prompt('새 폴더 이름');
+  if(!nm)return;
+  nm=nm.trim();
+  if(!nm)return;
+  if(nm.indexOf('/')>=0){alert('폴더 이름에 / 는 쓸 수 없어요.');return}
+  await ensureDb();
+  await req(store('folders','readwrite').put({path:joinPath(L.path,nm)}));
+  await loadLib();
+  renderLib();
+}
+
+/* ---- 표지 바꾸기 / 제안 ---- */
+function thumbMenu(f){
+  sheet('표지: '+f.title,[
+    {label:'인터넷에서 찾아 제안받기',fn:function(){openFinder(f)}},
+    {label:'사진에서 직접 고르기',fn:function(){TH.f=f;$('fi').click()}},
+    {label:'기본 표지로 되돌리기',fn:async function(){
+      f.thumb=f.gt||genThumb(f.title,f.type==='epub'?'EPUB':'TXT');
+      f.auto=true;
+      await putMeta(f);
+      renderLib();
+    }}
+  ]);
+}
+$('fi').onchange=async function(e){
+  var file=e.target.files[0],f=TH.f;
+  e.target.value='';
+  if(!file||!f)return;
+  try{
+    f.thumb=await thumbFromBytes(await file.arrayBuffer(),file.type||'image/jpeg');
+    f.auto=false;
+    await putMeta(f);
+    renderLib();
+  }catch(er){alert('이미지를 불러오지 못했어요. ('+(er&&er.message?er.message:er)+')')}
+};
+async function searchGB(q){
+  var r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=12&q='+encodeURIComponent(q));
+  var j=await r.json(),out=[];
+  (j.items||[]).forEach(function(it){
+    var v=it.volumeInfo||{},im=v.imageLinks,u;
+    if(!im)return;
+    u=im.thumbnail||im.smallThumbnail;
+    if(!u)return;
+    u=u.replace('http://','https://').replace('&edge=curl','');
+    out.push({url:u,label:(v.title||'')+(v.authors&&v.authors[0]?' · '+v.authors[0]:''),src:'Google Books'});
+  });
+  return out;
+}
+async function searchOL(q){
+  var r=await fetch('https://openlibrary.org/search.json?limit=12&fields=title,author_name,cover_i&title='+encodeURIComponent(q));
+  var j=await r.json(),out=[];
+  (j.docs||[]).forEach(function(d){
+    if(!d.cover_i)return;
+    out.push({url:'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg',label:(d.title||'')+(d.author_name&&d.author_name[0]?' · '+d.author_name[0]:''),src:'Open Library'});
+  });
+  return out;
+}
+function thCards(list){
+  var box=$('thr');
+  box.innerHTML='';
+  list.forEach(function(c){
+    var d=document.createElement('div'),th=document.createElement('div'),im=document.createElement('img');
+    var nm=document.createElement('div'),sb=document.createElement('div');
+    d.className='card';th.className='th';im.className='thi';im.alt='';
+    im.onerror=function(){d.style.display='none'};
+    im.src=c.url;
+    th.appendChild(im);
+    nm.className='nm';nm.textContent=c.label;
+    sb.className='sub';sb.textContent=c.src;
+    d.appendChild(th);d.appendChild(nm);d.appendChild(sb);
+    d.onclick=function(){
+      var all=box.children,i;
+      for(i=0;i<all.length;i++)all[i].classList.remove('sel');
+      d.classList.add('sel');
+      TH.sel=c;
+      $('tha').disabled=false;
+    };
+    box.appendChild(d);
+  });
+}
+async function thSearch(){
+  var q=$('thi').value.trim(),st=$('ths');
+  if(!q)return;
+  TH.sel=null;
+  $('tha').disabled=true;
+  $('thr').innerHTML='';
+  st.textContent='검색 중…';
+  var rs=await Promise.all([searchGB(q).catch(function(){return null}),searchOL(q).catch(function(){return null})]);
+  if(rs[0]===null&&rs[1]===null){st.textContent='검색에 실패했어요. 인터넷 연결을 확인해 주세요.';return}
+  var all=(rs[0]||[]).concat(rs[1]||[]);
+  if(!all.length){st.textContent='결과가 없어요. 검색어를 바꿔 보세요.';return}
+  st.textContent='마음에 드는 표지를 눌러 고른 뒤, 아래 버튼으로 확정하세요. ('+all.length+'개)';
+  thCards(all);
+}
+function openFinder(f){
+  TH.f=f;TH.sel=null;
+  $('thi').value=f.title;
+  $('tha').disabled=true;
+  $('thr').innerHTML='';
+  $('ths').textContent='';
+  $('thp').hidden=false;
+  thSearch();
+}
+async function applyThumb(){
+  var c=TH.sel,f=TH.f,data=null;
+  if(!c||!f)return;
+  $('tha').disabled=true;
+  $('ths').textContent='적용 중…';
+  try{
+    var r=await fetch(c.url);
+    var b=await r.blob();
+    data=await thumbFromBytes(await b.arrayBuffer(),b.type||'image/jpeg');
+  }catch(e){data=null}
+  f.thumb=data||c.url;
+  f.auto=false;
+  await putMeta(f);
+  $('thp').hidden=true;
+  renderLib();
+  if(!data)alert('이 이미지는 기기에 저장하지 못해서, 인터넷에 연결돼 있을 때만 보여요.');
+}
+$('thx').onclick=function(){$('thp').hidden=true};
+$('thg').onclick=thSearch;
+$('thi').onkeydown=function(e){if(e.key==='Enter')thSearch()};
+$('tha').onclick=applyThumb;
+
+$('bLib').onclick=showLib;
+$('bLib2').onclick=showLib;
+$('libx').onclick=function(){$('libp').hidden=true};
+$('lSort').onchange=function(){L.sort=this.value;lsSet('rd_sort',L.sort);renderLib()};
+$('lAdd').onclick=function(){
+  sheet('서재에 추가 ('+(L.path||'최상위')+')',[
+    {label:'파일 추가 (여러 개 선택 가능)',fn:function(){$('fa').click()}},
+    {label:'폴더 통째로 추가',fn:function(){$('fd').click()}},
+    {label:'새 폴더 만들기',fn:newFolder},
+    {label:'저장하지 않고 바로 열기',fn:function(){$('f').click()}}
+  ]);
+};
+function pickHandler(e){
+  var l=Array.prototype.slice.call(e.target.files);
+  e.target.value='';
+  if(l.length)importFiles(l);
+}
+$('fa').onchange=pickHandler;
+$('fd').onchange=pickHandler;
+
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+window.__lib=1;
+</script>
+
+<script>
+(function(){
+  var t=document.getElementById('ttl');
+  if(window.__core&&window.__lib)t.textContent='파일을 열어 주세요 · v3';
+  else if(window.__core)t.textContent='서재 오류 (읽기는 가능)';
+})();
+</script>
+</body>
+</html>
