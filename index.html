@@ -24,8 +24,11 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 .btn{display:inline-block}
 #dbg{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#ffffff;font-size:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;word-break:break-all}
 #top{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
-#top button{font-size:13px;padding:6px 8px}
+#top button{font-size:13px;padding:6px 7px}
 #ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--mut);text-align:center}
+#tcb{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--acc);color:#ffffff;font-size:12px}
+#tcb span{flex:1;min-width:0}
+#tcb button{font-size:13px;padding:4px 10px;color:#ffffff;background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.45)}
 #vp{flex:1;min-height:0;padding:22px 22px 10px 22px;display:flex;touch-action:pan-y}
 #mask{flex:1;min-width:0;overflow:hidden;position:relative}
 #ct{column-fill:auto;transition:transform 0.18s ease;word-break:keep-all;overflow-wrap:break-word}
@@ -33,6 +36,8 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 #ct h1,#ct h2,#ct h3,#ct h4{font-size:1.25em;font-weight:600;margin:0.3em 0 0.9em 0;line-height:1.4;break-after:avoid}
 #ct img{max-width:100%;max-height:var(--ph);object-fit:contain;display:block;margin:0 auto;break-inside:avoid}
 #ct a{color:inherit}
+.tedit #ct [data-ln],.tedit #ct [data-blk]{cursor:pointer}
+.tedit #ct [data-h]{outline:2px solid var(--acc);outline-offset:3px;border-radius:3px}
 #empty{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;color:var(--mut);background:var(--bg)}
 #empty .btn{font-size:16px;padding:10px 20px}
 #bot{padding:8px 16px calc(10px + env(safe-area-inset-bottom)) 16px;background:var(--bar);border-top:1px solid var(--line)}
@@ -55,6 +60,9 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 #tocl{flex:1;overflow:auto}
 .ti{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 16px;font-size:15px}
 .ti.on{color:var(--acc);font-weight:600}
+.tr{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.tr .ti{flex:1;width:auto;min-width:0;border-bottom:0}
+.tr .tx{flex:none;border:0;border-radius:0;background:none;color:#d33333;padding:0 16px;font-size:16px}
 .rows{flex:1;overflow:auto}
 .rows label{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
 .rows span{display:flex;gap:10px;align-items:center}
@@ -83,6 +91,8 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 .card .thi{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center}
 .card .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:keep-all}
 .card .au{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tg{display:flex;flex-wrap:wrap;gap:0 5px;line-height:1.35}
+.card .tg span{color:var(--acc);font-size:11px;overflow-wrap:anywhere;word-break:keep-all}
 .card .sub{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.sel .th{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
 .card .mn,.card .fv{position:absolute;top:4px;width:26px;height:26px;padding:0;border-radius:13px;background:rgba(0,0,0,0.55);color:#ffffff;border:0;font-size:14px;line-height:26px;text-align:center;z-index:2}
@@ -93,7 +103,7 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 .pbar i{display:block;height:100%;background:var(--acc)}
 #sheet{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);z-index:8;display:flex;align-items:flex-end}
 #sheetb{width:100%;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 0 calc(10px + env(safe-area-inset-bottom)) 0;max-height:75%;overflow:auto}
-#sheetb .sh{padding:8px 16px;font-size:13px;color:var(--mut)}
+#sheetb .sh{padding:8px 16px;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 
 #hmw{flex:1;overflow:auto;padding:28px 18px calc(28px + env(safe-area-inset-bottom)) 18px;-webkit-overflow-scrolling:touch}
 .hlogo{width:64px;height:64px;border-radius:16px;background:var(--acc);color:#ffffff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:12px auto 10px auto}
@@ -108,15 +118,19 @@ button,select,.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--
 .hbtns button{flex:1;padding:14px 8px;font-size:15px}
 #hBack{display:block;width:100%;padding:12px;font-size:14px;margin-bottom:8px}
 #hmw h3{font-size:14px;color:var(--mut);margin:20px 0 8px 2px;font-weight:600}
-.hrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:flex-start;-webkit-overflow-scrolling:touch}
 .hrow .card{flex:0 0 96px}
 #hEmp{text-align:center;color:var(--mut);font-size:14px;padding:30px 10px}
 
-#thq{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
-#thq input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-#ths{padding:6px 14px;font-size:12px;color:var(--mut);min-height:26px}
+#thq,#sbq{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#thq input,#sbq input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#ths,#sbs{padding:6px 14px;font-size:12px;color:var(--mut);min-height:26px}
 #thb{padding:10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;border-top:1px solid var(--line);background:var(--bar)}
 #thb button{width:100%;padding:12px;font-size:15px}
+#srl{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.sr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 16px;font-size:14px;line-height:1.5}
+.sr .sc{font-size:11px;color:var(--mut);margin-bottom:2px}
+.sr b{color:var(--acc)}
 
 #zm{position:absolute;top:0;left:0;right:0;bottom:0;background:#000000;z-index:9;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #zm img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none}
@@ -144,9 +158,14 @@ window.addEventListener('unhandledrejection',function(e){
     <button id="bHome">홈</button>
     <button id="bLib">서재</button>
     <button id="bToc">목차</button>
+    <button id="bSrch">검색</button>
     <div id="ttl">불러오는 중…</div>
     <button id="bSet">설정</button>
     <button id="bFs">전체</button>
+  </div>
+  <div id="tcb" hidden>
+    <span>목차 편집 · 문단을 탭해 추가/제거</span>
+    <button id="tp">◀</button><button id="tn">▶</button><button id="tdone">완료</button>
   </div>
   <div id="vp">
     <div id="mask">
@@ -167,7 +186,7 @@ window.addEventListener('unhandledrejection',function(e){
     <div id="hmw">
       <div class="hlogo">책</div>
       <h1>리더</h1>
-      <div class="hsub">txt · epub 리더 · v4</div>
+      <div class="hsub">txt · epub 리더 · v5</div>
       <div id="hCont" class="hcont" hidden></div>
       <button id="hBack" hidden>지금 읽던 책으로 돌아가기</button>
       <div class="hbtns"><button id="hLib">📚 서재</button><button id="hFav">★ 즐겨찾기</button></div>
@@ -178,8 +197,15 @@ window.addEventListener('unhandledrejection',function(e){
   </div>
 
   <div id="tocp" class="panel" hidden>
-    <div class="ph"><b>목차</b><span><button id="tocre">다시 인식</button><button id="tocx">닫기</button></span></div>
+    <div class="ph"><b>목차</b><span><button id="tocre">도구</button><button id="tocx">닫기</button></span></div>
     <div id="tocl"></div>
+  </div>
+
+  <div id="srp" class="panel" hidden>
+    <div class="ph"><b>본문 검색</b><button id="srx">닫기</button></div>
+    <div id="sbq"><input id="sbi" type="text" placeholder="본문에서 찾기" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="sbg">검색</button></div>
+    <div id="sbs"></div>
+    <div id="srl"></div>
   </div>
 
   <div id="trp" class="panel" hidden>
@@ -187,8 +213,8 @@ window.addEventListener('unhandledrejection',function(e){
     <div class="rows">
       <label>인식 방식<select id="trMode"></select></label>
       <div id="trcust" hidden>
-        <div class="hint">제목 한 줄을 본문에 나온 모양 그대로 적어 주세요. 숫자가 처음 나오는 곳을 번호로 보고, 앞뒤 글자(제, 화, 장, [ ] 등)가 같은 줄을 찾아요.</div>
-        <label>형식 예시<input id="trEx" type="text" placeholder="예: 제 12화 새로운 시작"></label>
+        <div class="hint">제목 한 줄을 본문에 나온 모양 그대로 적어 주세요. 숫자가 처음 나오는 곳을 번호로 보고, 앞뒤 글자(제, 화, 장, [ ] 등)가 같은 줄을 찾아요. 중간에 형식이 바뀌는 책은 <b>|</b> 로 구분해 여러 개 적을 수 있어요.</div>
+        <label>형식 예시<input id="trEx" type="text" placeholder="예: 제 12화 새로운 시작 | Chapter 3"></label>
         <div class="hint">예시 · 제 12화 / 12화 / Chapter 3 / [5] / 1. / #7 / 第3章</div>
         <label>단위만 지정<input id="trUn" type="text" placeholder="예: 화, 장"></label>
         <div class="hint">형식 예시가 비어 있을 때만 쓰여요. 쉼표로 여러 개 적을 수 있어요.</div>
@@ -210,7 +236,10 @@ window.addEventListener('unhandledrejection',function(e){
       <label>줄 간격<span><button id="lhm">-</button><b id="lhv"></b><button id="lhp">+</button></span></label>
       <label>목차 번호<select id="sTn"><option value="off">없음</option><option value="seq">순번 (1, 2, 3)</option><option value="tree">계층 (1, 1.1)</option></select></label>
       <label>기본 목차 인식<select id="sTm"><option value="wide">넓게 (자동, 권장)</option><option value="basic">기본 (장/화 등 키워드만)</option><option value="off">끄기 (길이로 나누기)</option></select></label>
+      <label>긴 글 나누기<select id="sSp"><option value="6000">6천 자</option><option value="12000">1만 2천 자</option><option value="24000">2만 4천 자</option><option value="48000">4만 8천 자</option></select></label>
       <label>txt 인코딩<select id="sEn"><option value="auto">자동</option><option value="utf-8">UTF-8</option><option value="euc-kr">EUC-KR</option></select></label>
+      <label>서재 정보 백업<span><button id="bkEx">내보내기</button><button id="bkIm">가져오기</button></span></label>
+      <div class="hint">백업에는 제목·작가·태그·즐겨찾기·읽던 위치·직접 고친 목차가 들어가요. 책 파일은 포함되지 않아요. 복원하려면 같은 책 파일을 서재에 먼저 추가한 뒤 가져오세요.</div>
     </div>
   </div>
 
@@ -228,7 +257,7 @@ window.addEventListener('unhandledrejection',function(e){
         <option value="prog">읽은 진행률</option>
       </select>
     </div>
-    <div id="lsrow"><input id="lsq" type="text" placeholder="제목 · 작가 · 태그 검색" enterkeyhint="search"><button id="lfav">★ 즐겨찾기</button></div>
+    <div id="lsrow"><input id="lsq" type="text" placeholder="제목 · 작가 · 태그 · 초성 검색" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="lsx">✕</button><button id="lfav">★ 즐겨찾기</button></div>
     <div id="ltags" hidden></div>
     <div id="lst"></div>
     <div id="lgrid"></div>
@@ -265,6 +294,7 @@ window.addEventListener('unhandledrejection',function(e){
 <input id="fa" type="file" multiple class="hid">
 <input id="fd" type="file" webkitdirectory multiple class="hid">
 <input id="fi" type="file" accept="image/*" class="hid">
+<input id="fj" type="file" accept=".json,application/json" class="hid">
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -286,14 +316,14 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 })();
 
 var S=lsGet('rd_set')||{};
-var DEF={size:18,lh:1.8,theme:'light',font:'serif',enc:'auto',fs:false,tocn:'seq',tocmode:'wide'};
+var DEF={size:18,lh:1.8,theme:'light',font:'serif',enc:'auto',fs:false,tocn:'seq',tocmode:'wide',split:12000};
 for(var dk in DEF){if(S[dk]===undefined)S[dk]=DEF[dk]}
 var FN={
   serif:"'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',serif",
   sans:"-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif"
 };
 var ct=$('ct'),sl=$('sl');
-var book=null,raw=null,curId=null,cur=0,page=0,pages=1,pw=0,gap=44,tok=0,want=null,anchor=null,drag=false,blobs=[],ov=false;
+var book=null,raw=null,curId=null,cur=0,page=0,pages=1,pw=0,gap=44,tok=0,want=null,anchor=null,drag=false,blobs=[],ov=false,tedit=false,tocEd=false;
 
 function applyFs(){
   var on=!!(S.fs&&book);
@@ -315,6 +345,7 @@ function applySettings(){
   $('sEn').value=S.enc;
   $('sTn').value=S.tocn;
   $('sTm').value=S.tocmode;
+  $('sSp').value=String(S.split);
   $('szv').textContent=String(S.size);
   $('lhv').textContent=S.lh.toFixed(1);
   applyFs();
@@ -333,6 +364,28 @@ function decode(buf,enc){
   }
   if(s.charCodeAt(0)===65279)s=s.slice(1);
   return s;
+}
+
+/* ---- 목차 수동 보정 저장 ---- */
+function manGet(key){var m=lsGet('rd_man_'+key)||{};return{add:m.add||[],del:m.del||[]}}
+function manSet(key,m){
+  if(!m.add.length&&!m.del.length){try{localStorage.removeItem('rd_man_'+key)}catch(e){}}
+  else lsSet('rd_man_'+key,m);
+}
+function manHas(m){return m.add.length+m.del.length>0}
+function idxOf(a,k){for(var i=0;i<a.length;i++){if(a[i].k===k)return i}return -1}
+function manToggle(key,isHead,ent){
+  var m=manGet(book.key),i;
+  if(isHead){
+    i=idxOf(m.add,key);
+    if(i>=0)m.add.splice(i,1);
+    else if(m.del.indexOf(key)<0)m.del.push(key);
+  }else{
+    i=m.del.indexOf(key);
+    if(i>=0)m.del.splice(i,1);
+    else if(ent&&idxOf(m.add,key)<0)m.add.push(ent);
+  }
+  manSet(book.key,m);
 }
 
 /* ---- 목차 인식 ---- */
@@ -583,6 +636,7 @@ function okSty(a,sy){
   return true;
 }
 
+/* 여러 형식이 섞인 책: 먼저 잡힌 형식의 범위 밖에서 따로 인식되는 형식을 함께 사용 */
 function findHeads(lines,basic){
   var n=lines.length,pos=[],p=0,i,k,res=[],r,s,sty;
   for(i=0;i<n;i++){pos.push(p);p+=lines[i].length+1}
@@ -590,7 +644,7 @@ function findHeads(lines,basic){
   for(k=0;k<STY.length;k++)res.push([]);
   for(i=0;i<n;i++){
     s=lines[i].trim();
-    if(!s||s.length>40)continue;
+    if(!s||s.length>50)continue;
     s=normD(s);
     for(k=0;k<STY.length;k++){
       sty=STY[k];
@@ -599,20 +653,29 @@ function findHeads(lines,basic){
       if(r)res[k].push({i:i,pos:pos[i],n:r.n,lv:r.lv===undefined?1:r.lv,bare:!!r.bare,title:r.title||lines[i].trim()});
     }
   }
-  var strongN=0,pick={},cnt=0,best=-1;
+  var strongN=0,pick={},cnt=0,lo=Infinity,hi=-1,got=false,nw=0;
   function add(a){a.forEach(function(e){if(!pick[e.i]){pick[e.i]=e;cnt++}})}
-  function addStrong(){for(var q=0;q<STY.length;q++){if(STY[q].st)add(res[q])}}
+  function span(a){a.forEach(function(e){if(e.pos<lo)lo=e.pos;if(e.pos>hi)hi=e.pos})}
+  function outside(a){var c=0;a.forEach(function(e){if(e.pos<lo||e.pos>hi)c++});return a.length?c/a.length:0}
+  function addStrong(){for(var q=0;q<STY.length;q++){if(STY[q].st){add(res[q]);span(res[q])}}}
   for(k=0;k<STY.length;k++){if(STY[k].st)strongN+=res[k].length}
+  if(strongN>=2){addStrong();got=true}
   if(!basic){
+    var cand=[];
     for(k=0;k<STY.length;k++){
       if(STY[k].st||STY[k].last)continue;
-      if(okSty(res[k],STY[k])&&(best<0||res[k].length>res[best].length))best=k;
+      if(okSty(res[k],STY[k]))cand.push(k);
     }
-  }
-  if(best>=0&&(strongN<2||res[best].length>strongN)){
-    addStrong();add(res[best]);
-  }else if(strongN>=2){
-    addStrong();
+    cand.sort(function(a,b){return res[b].length-res[a].length});
+    cand.forEach(function(c){
+      var a=res[c],ok;
+      if(!got)ok=true;
+      else if(nw===0)ok=a.length>strongN||outside(a)>=0.7;
+      else ok=outside(a)>=0.7;
+      if(!ok)return;
+      if(!got){addStrong();got=true}
+      add(a);span(a);nw++;
+    });
   }
   if(cnt<2&&!basic){
     k=STY.length-1;
@@ -665,6 +728,15 @@ function customMatcher(o){
   }
   throw new Error('형식 예시나 단위를 입력해 주세요.');
 }
+function customList(o){
+  var exs=String(o.ex||'').split(/[|\n]/).map(function(x){return x.trim()}).filter(Boolean),out=[];
+  if(exs.length){
+    exs.forEach(function(x){out.push(customMatcher({ex:x}))});
+    return out;
+  }
+  out.push(customMatcher({unit:o.unit}));
+  return out;
+}
 function lis(a){
   var tails=[],prev=[],i,lo,hi,mid,res=[],k;
   for(i=0;i<a.length;i++){
@@ -679,26 +751,32 @@ function lis(a){
   return res;
 }
 function findCustom(lines,o){
-  var mt=customMatcher(o),mx=Math.max(10,Math.min(200,o.max||40)),p=0,i,s,m,rest,h=[],ks;
-  for(i=0;i<lines.length;i++){
-    s=lines[i].trim();
-    if(s&&s.length<=mx){
-      s=normD(s);
-      m=mt.re.exec(s);
-      if(m){
-        rest=s.slice(m[0].length).trim();
-        if(!(rest.length>12&&ENDP.test(rest))){
-          h.push({i:i,pos:p,n:mt.num?(isD(m[1].charAt(0))?parseInt(m[1],10):hanNum(m[1])):-1,lv:0,bare:rest.replace(/[^가-힣A-Za-z0-9]/g,'')==='',title:lines[i].trim()});
+  var mts=customList(o),mx=Math.max(10,Math.min(200,o.max||40)),all={},out=[],k;
+  mts.forEach(function(mt){
+    var h=[],p=0,i,s,m,rest,ks;
+    for(i=0;i<lines.length;i++){
+      s=lines[i].trim();
+      if(s&&s.length<=mx){
+        s=normD(s);
+        m=mt.re.exec(s);
+        if(m){
+          rest=s.slice(m[0].length).trim();
+          if(!(rest.length>12&&ENDP.test(rest))){
+            h.push({i:i,pos:p,n:mt.num?(isD(m[1].charAt(0))?parseInt(m[1],10):hanNum(m[1])):-1,lv:0,bare:rest.replace(/[^가-힣A-Za-z0-9]/g,'')==='',title:lines[i].trim()});
+          }
         }
       }
+      p+=lines[i].length+1;
     }
-    p+=lines[i].length+1;
-  }
-  if(o.seq&&mt.num&&h.length>2){
-    ks=lis(h.map(function(x){return x.n}));
-    h=ks.map(function(k){return h[k]});
-  }
-  return h.length>=2?h:[];
+    if(o.seq&&mt.num&&h.length>2){
+      ks=lis(h.map(function(x){return x.n}));
+      h=ks.map(function(q){return h[q]});
+    }
+    h.forEach(function(x){if(!all[x.i])all[x.i]=x});
+  });
+  for(k in all)out.push(all[k]);
+  out.sort(function(a,b){return a.i-b.i});
+  return out.length>=2?out:[];
 }
 function fullTitle(lines,hm,h){
   var ti=h.title,j,tt;
@@ -718,34 +796,55 @@ function getTocOpt(key,hasB){
   if(o&&o.mode)return o;
   return{mode:hasB?'builtin':S.tocmode,ex:'',unit:'',seq:true,max:40};
 }
-var MAXLEN=12000;
+
+/* txt: 직접 고친 내용을 인식 결과에 합치기 */
+function mergeManTxt(heads,lines,man){
+  var out=[],dm={},have={},cnt={},best=0,bc=0,l;
+  man.del.forEach(function(k){dm[k]=1});
+  heads.forEach(function(h){
+    if(dm['L'+h.i])return;
+    out.push(h);have[h.i]=1;
+    cnt[h.lv]=(cnt[h.lv]||0)+1;
+  });
+  for(l in cnt){if(cnt[l]>bc){bc=cnt[l];best=parseInt(l,10)}}
+  man.add.forEach(function(a){
+    var t;
+    if(have[a.i]||a.i<0||a.i>=lines.length)return;
+    t=lines[a.i].trim()||a.t;
+    out.push({i:a.i,pos:0,n:-1,lv:best,bare:false,title:t});
+    have[a.i]=1;
+  });
+  out.sort(function(x,y){return x.i-y.i});
+  return out;
+}
 
 function buildTxt(buf,name){
-  var key=name+'_'+buf.byteLength,o=getTocOpt(key,false);
+  var key=name+'_'+buf.byteLength,o=getTocOpt(key,false),man=manGet(key),hasM=manHas(man),MAXLEN=S.split||12000;
   var t=decode(buf,S.enc).split(CR+NL).join(NL).split(CR).join(NL);
   var lines=t.split(NL);
   var heads=[];
   if(o.mode==='custom'){try{heads=findCustom(lines,o)}catch(e){heads=[]}}
   else if(o.mode!=='off')heads=findHeads(lines,o.mode==='basic');
+  if(hasM)heads=mergeManTxt(heads,lines,man);
   var hm={};
   heads.forEach(function(h){hm[h.i]=h});
-  var useHead=heads.length>=2;
-  var secs=[],cu={title:null,hl:null,lv:0,lines:[]};
+  var useHead=heads.length>=2||(heads.length>=1&&hasM);
+  var secs=[],cu={title:null,hl:null,lv:0,lines:[],st:0,hi:-1};
   lines.forEach(function(ln,i){
     var h=hm[i];
     if(h){
       secs.push(cu);
-      cu={title:fullTitle(lines,hm,h),hl:ln.trim(),lv:h.lv,lines:[ln]};
+      cu={title:fullTitle(lines,hm,h),hl:ln.trim(),lv:h.lv,lines:[ln],st:i,hi:i};
     }else cu.lines.push(ln);
   });
   secs.push(cu);
-  if(!useHead)secs=[{title:null,hl:null,lv:0,lines:lines}];
+  if(!useHead)secs=[{title:null,hl:null,lv:0,lines:lines,st:0,hi:-1}];
   var chs=[],toc=[],k=0;
   secs.forEach(function(sec){
-    var acc=[],len=0,part=0;
+    var acc=[],len=0,part=0,as=sec.st,idx=0;
     function flush(){
-      var tx=acc.join(NL);
-      acc=[];len=0;
+      var nl=acc.length,st0=as,tx=acc.join(NL);
+      acc=[];len=0;as=sec.st+idx;
       if(tx.trim()==='')return;
       var title,isFirst=(part===0);
       k++;
@@ -756,22 +855,22 @@ function buildTxt(buf,name){
         title='구간 '+k;
         isFirst=true;
       }
-      chs.push({title:title,text:tx,weight:tx.length+1,head:(useHead&&part===0&&!!sec.title),hl:sec.hl});
-      if(isFirst)toc.push({title:title,ch:chs.length-1,lv:sec.lv||0,frag:null});
+      chs.push({title:title,text:tx,weight:tx.length+1,head:(useHead&&part===0&&!!sec.title),hl:sec.hl,l0:st0,nl:nl});
+      if(isFirst)toc.push({title:title,ch:chs.length-1,lv:sec.lv||0,frag:null,k:(useHead&&sec.hi>=0)?'L'+sec.hi:null});
       part++;
     }
     sec.lines.forEach(function(ln){
-      acc.push(ln);len+=ln.length+1;
+      acc.push(ln);len+=ln.length+1;idx++;
       if(len>MAXLEN)flush();
     });
     flush();
   });
   if(!chs.length){
-    chs.push({title:'본문',text:t,weight:t.length+1,head:false,hl:null});
-    toc.push({title:'본문',ch:0,lv:0,frag:null});
+    chs.push({title:'본문',text:t,weight:t.length+1,head:false,hl:null,l0:0,nl:lines.length});
+    toc.push({title:'본문',ch:0,lv:0,frag:null,k:null});
   }
   var dot=name.lastIndexOf('.');
-  return{type:'txt',key:key,title:dot>0?name.slice(0,dot):name,chs:chs,toc:toc,hn:useHead?heads.length:0,opt:o};
+  return{type:'txt',key:key,title:dot>0?name.slice(0,dot):name,chs:chs,toc:toc,hn:useHead?heads.length:0,opt:o,hset:useHead?hm:{}};
 }
 
 async function unzip(buf){
@@ -896,7 +995,7 @@ async function epubScan(b){
   if(b.scan)return b.scan;
   var lines=[],map=[],tags=[],i,html,bd,bl,j;
   for(i=0;i<b.chs.length;i++){
-    $('ttl').textContent='목차 분석 중… '+(i+1)+'/'+b.chs.length;
+    $('ttl').textContent='본문 분석 중… '+(i+1)+'/'+b.chs.length;
     try{
       html=await text(b.z,b.chs[i].path);
       bd=prepBody(html);
@@ -936,22 +1035,53 @@ function tocFromScan(b,o){
   heads.forEach(function(h){hm[h.i]=h});
   heads.forEach(function(h){
     var m=sc.map[h.i];
-    out.push({title:fullTitle(lines,hm,h),ch:m.ch,frag:{blk:m.blk},lv:h.lv});
+    out.push({title:fullTitle(lines,hm,h),ch:m.ch,frag:{blk:m.blk},lv:h.lv,k:m.ch+':'+m.blk});
+  });
+  return out;
+}
+function eo(e){return e.frag&&typeof e.frag==='object'?e.frag.blk:(e.frag?-0.5:-1)}
+function mergeManEpub(toc,man){
+  var dm={},have={},out=[],cnt={},best=0,bc=0,l;
+  man.del.forEach(function(k){dm[k]=1});
+  toc.forEach(function(e){
+    if(e.k&&dm[e.k])return;
+    out.push(e);
+    if(e.k)have[e.k]=1;
+    cnt[e.lv]=(cnt[e.lv]||0)+1;
+  });
+  for(l in cnt){if(cnt[l]>bc){bc=cnt[l];best=parseInt(l,10)}}
+  man.add.forEach(function(a){
+    if(have[a.k])return;
+    out.push({title:a.t,ch:a.ch,frag:{blk:a.blk},lv:best,k:a.k});
+  });
+  out.forEach(function(e,q){e._o=q});
+  out.sort(function(a,b){
+    if(a.ch!==b.ch)return a.ch-b.ch;
+    var x=eo(a),y=eo(b);
+    return x!==y?x-y:a._o-b._o;
   });
   return out;
 }
 async function epubApply(b,o){
-  var toc=null,kind='files',t;
+  var toc=null,kind='files',t,man=manGet(b.key);
   if(o.mode==='builtin'){
-    if(b.builtin.length){toc=b.builtin;kind='builtin'}
+    if(b.builtin.length){
+      toc=b.builtin.map(function(e,q){return{title:e.title,ch:e.ch,frag:e.frag,lv:e.lv,k:'b'+q}});
+      kind='builtin';
+    }
   }else if(o.mode!=='off'){
     await epubScan(b);
     t=tocFromScan(b,o);
     if(t.length>=2){toc=t;kind='scan'}
   }
+  if(manHas(man)){
+    toc=mergeManEpub(toc||[],man);
+    if(!toc.length)toc=null;
+    else if(kind==='files')kind='manual';
+  }
   if(!toc){
-    toc=[];
-    b.chs.forEach(function(c,i){toc.push({title:'챕터 '+(i+1),ch:i,frag:null,lv:0})});
+    toc=[];kind='files';
+    b.chs.forEach(function(c,i){toc.push({title:'챕터 '+(i+1),ch:i,frag:null,lv:0,k:null})});
   }
   b.chs.forEach(function(c){c.title=''});
   toc.forEach(function(en){if(!b.chs[en.ch].title)b.chs[en.ch].title=en.title});
@@ -1031,23 +1161,50 @@ function finishBook(b){
   return b;
 }
 
+/* 편집 모드에서 목차 줄 표시 */
+function markHeads(){
+  var i,all=ct.querySelectorAll('[data-h]'),hs,ps,bl;
+  for(i=0;i<all.length;i++){all[i].removeAttribute('data-h');all[i].removeAttribute('data-k')}
+  if(!book)return;
+  if(book.type==='txt'){
+    hs=book.hset||{};
+    ps=ct.querySelectorAll('[data-ln]');
+    for(i=0;i<ps.length;i++){if(hs[ps[i].getAttribute('data-ln')])ps[i].setAttribute('data-h','1')}
+    return;
+  }
+  book.toc.forEach(function(t){
+    var el=null,q,ids;
+    if(t.ch!==cur||!t.frag)return;
+    if(typeof t.frag==='object'){
+      el=ct.querySelector('[data-blk="'+t.frag.blk+'"]');
+    }else{
+      ids=ct.querySelectorAll('[id]');
+      for(q=0;q<ids.length;q++){if(ids[q].id===t.frag){el=ids[q];break}}
+      if(el)el=el.hasAttribute('data-blk')?el:(el.querySelector('[data-blk]')||(el.closest?el.closest('[data-blk]'):null));
+    }
+    if(el){el.setAttribute('data-h','1');if(t.k)el.setAttribute('data-k',t.k)}
+  });
+}
+
 async function renderCh(i,my){
   var c=book.chs[i],k;
   blobs.forEach(function(u){URL.revokeObjectURL(u)});
   blobs=[];
   if(book.type==='txt'){
     var fr=document.createDocumentFragment(),used=false;
-    c.text.split(NL).forEach(function(l){
+    c.text.split(NL).forEach(function(l,j){
       var s=l.trim();
       if(!s)return;
       var el;
       if(!used&&c.head&&s===c.hl){el=document.createElement('h2');used=true}
       else el=document.createElement('p');
+      el.setAttribute('data-ln',String(c.l0+j));
       el.textContent=s;
       fr.appendChild(el);
     });
     ct.innerHTML='';
     ct.appendChild(fr);
+    markHeads();
     return;
   }
   var html=await text(book.z,c.path);
@@ -1065,6 +1222,8 @@ async function renderCh(i,my){
   }
   if(my!==tok)return;
   ct.innerHTML=bd.innerHTML;
+  leafBlocks(ct).forEach(function(e,j){e.setAttribute('data-blk',String(j))});
+  markHeads();
   var shown=ct.querySelectorAll('img');
   for(k=0;k<shown.length;k++){
     if(!shown[k].complete)shown[k].addEventListener('load',recount);
@@ -1099,7 +1258,8 @@ function layout(){
   if(anchor){
     var el=null,q;
     if(typeof anchor==='object'){
-      el=leafBlocks(ct)[anchor.blk]||null;
+      if(anchor.ln!==undefined)el=ct.querySelector('[data-ln="'+anchor.ln+'"]');
+      else el=leafBlocks(ct)[anchor.blk]||null;
     }else{
       var all=ct.querySelectorAll('[id]');
       for(q=0;q<all.length;q++){if(all[q].id===anchor){el=all[q];break}}
@@ -1177,17 +1337,31 @@ function buildTocList(){
     cn[lv]++;
     if(S.tocn==='seq')pre=(i+1)+'. ';
     else if(S.tocn==='tree')pre=cn.join('.')+' ';
+    var row=document.createElement('div');
+    row.className='tr';
     var b=document.createElement('button');
     b.className='ti';
     b.textContent=pre+(t.title||('항목 '+(i+1)));
     b.style.paddingLeft=(16+mul(lv,18))+'px';
     b.onclick=function(){$('tocp').hidden=true;go(t.ch,0,t.frag)};
-    box.appendChild(b);
+    row.appendChild(b);
+    if(tocEd&&t.k){
+      var x=document.createElement('button');
+      x.className='tx';
+      x.textContent='✕';
+      x.onclick=function(){
+        if(!confirm('"'+(t.title||'')+'" 을(를) 목차에서 지울까요?'))return;
+        manToggle(t.k,true,null);
+        manApply(-1);
+      };
+      row.appendChild(x);
+    }
+    box.appendChild(row);
   });
 }
 function openToc(){
   if(!book)return;
-  var items=$('tocl').children,idx=-1,i;
+  var items=$('tocl').querySelectorAll('.ti'),idx=-1,i;
   for(i=0;i<book.toc.length;i++){if(book.toc[i].ch<=cur)idx=i}
   for(i=0;i<book.toc.length;i++){if(book.toc[i].ch===cur){idx=i;break}}
   for(i=0;i<items.length;i++){items[i].classList.toggle('on',i===idx)}
@@ -1195,13 +1369,66 @@ function openToc(){
   if(items[idx])items[idx].scrollIntoView({block:'center'});
 }
 
+/* ---- 목차 직접 고치기 ---- */
+function setTedit(on){
+  tedit=!!on;
+  $('app').classList.toggle('tedit',tedit);
+  $('tcb').hidden=!tedit;
+  if(tedit){hideOv();$('tocp').hidden=true;$('trp').hidden=true}
+  relayout();
+}
+function editTap(el){
+  var isH=el.hasAttribute('data-h'),txt=oneLine(el.textContent).slice(0,60),key,ent,ln=-1,bi;
+  if(!txt)return;
+  if(book.type==='txt'){
+    ln=parseInt(el.getAttribute('data-ln'),10);
+    key='L'+ln;
+    ent={k:key,i:ln,t:txt};
+  }else{
+    bi=parseInt(el.getAttribute('data-blk'),10);
+    key=(isH&&el.getAttribute('data-k'))||(cur+':'+bi);
+    ent={k:cur+':'+bi,ch:cur,blk:bi,t:txt};
+  }
+  sheet('“'+txt+'”',[{
+    label:isH?'목차에서 제거':'목차에 추가',
+    fn:function(){manToggle(key,isH,ent);manApply(ln)}
+  }]);
+}
+async function manApply(ln){
+  if(!book)return;
+  if(book.type==='txt'){reparse(ln>=0?ln:undefined);return}
+  try{
+    await epubApply(book,book.opt||getTocOpt(book.key,!!book.hasBuiltin));
+    buildTocList();
+    markHeads();
+    updateInfo();
+  }catch(e){alert('목차를 고치지 못했어요. ('+(e&&e.message?e.message:e)+')')}
+}
+function tocTools(){
+  if(!book)return;
+  var m=manGet(book.key),n=m.add.length+m.del.length;
+  sheet('목차 도구',[
+    {label:'본문에서 목차 직접 고치기',fn:function(){setTedit(true)}},
+    {label:tocEd?'목록에서 항목 지우기 끄기':'목록에서 항목 지우기',fn:function(){tocEd=!tocEd;buildTocList()}},
+    {label:'목차 인식 방식 바꾸기…',fn:openTr},
+    {label:'직접 고친 내용 모두 지우기 ('+n+')',fn:function(){
+      if(!n)return;
+      if(!confirm('직접 추가·제거한 목차 '+n+'건을 모두 지울까요?'))return;
+      manSet(book.key,{add:[],del:[]});
+      manApply(-1);
+    }}
+  ]);
+}
+
 /* ---- 목차 다시 인식 ---- */
 function tocStatus(){
-  var n=book.toc.length,s,pv;
+  var n=book.toc.length,s,pv,m=manGet(book.key);
   if(book.type==='txt')s=book.hn>0?book.hn+'개의 목차를 인식했어요.':'인식된 목차가 없어서 길이로 나눴어요.';
   else if(book.tocKind==='builtin')s='책에 들어 있는 목차 '+n+'개를 사용해요.';
   else if(book.tocKind==='scan')s='본문에서 '+n+'개의 목차를 인식했어요.';
+  else if(book.tocKind==='manual')s='직접 지정한 목차 '+n+'개를 사용해요.';
   else s='인식된 목차가 없어서 파일(챕터) 단위로 나눴어요.';
+  if(manHas(m))s+=NL+'직접 고친 내용: 추가 '+m.add.length+' · 제거 '+m.del.length;
   pv=book.toc.slice(0,6).map(function(t){return '· '+(t.title||'')}).join(NL);
   return s+(pv?NL+NL+pv+(n>6?NL+'…':''):'');
 }
@@ -1233,7 +1460,7 @@ async function applyToc(o,nosave){
   var st=$('trs');
   if(!book)return;
   try{
-    if(o.mode==='custom')customMatcher(o);
+    if(o.mode==='custom')customList(o);
     if(!nosave)lsSet('rd_toc_'+book.key,o);
     st.textContent='인식하는 중…';
     if(book.type==='txt'){
@@ -1241,6 +1468,7 @@ async function applyToc(o,nosave){
     }else{
       await epubApply(book,o);
       buildTocList();
+      markHeads();
       updateInfo();
     }
     st.textContent=tocStatus();
@@ -1248,7 +1476,7 @@ async function applyToc(o,nosave){
     st.textContent='오류: '+(e&&e.message?e.message:e);
   }
 }
-$('tocre').onclick=openTr;
+$('tocre').onclick=tocTools;
 $('trx').onclick=function(){$('trp').hidden=true};
 $('trMode').onchange=function(){$('trcust').hidden=this.value!=='custom'};
 $('trGo').onclick=function(){
@@ -1266,11 +1494,74 @@ $('trRs').onclick=async function(){
   await applyToc(getTocOpt(book.key,!!book.hasBuiltin),true);
   fillTr();
 };
+$('tdone').onclick=function(){setTedit(false)};
+$('tp').onclick=function(){prev()};
+$('tn').onclick=function(){next()};
+
+/* ---- 본문 검색 ---- */
+var SR={busy:0};
+function snip(line,at,len){
+  var a=Math.max(0,at-22),b=Math.min(line.length,at+len+48),d=document.createDocumentFragment(),bd=document.createElement('b');
+  d.appendChild(document.createTextNode((a>0?'…':'')+line.slice(a,at)));
+  bd.textContent=line.slice(at,at+len);
+  d.appendChild(bd);
+  d.appendChild(document.createTextNode(line.slice(at+len,b)+(b<line.length?'…':'')));
+  return d;
+}
+async function runSearch(){
+  var q=$('sbi').value.trim().normalize('NFC').toLowerCase(),st=$('sbs'),box=$('srl'),out=[],MAXR=200,i,j,my;
+  box.innerHTML='';
+  if(!book){st.textContent='열린 책이 없어요.';return}
+  if(!q){st.textContent='';return}
+  my=++SR.busy;
+  st.textContent='찾는 중…';
+  $('sbi').blur();
+  if(book.type==='txt'){
+    for(i=0;i<book.chs.length&&out.length<MAXR;i++){
+      var ls=book.chs[i].text.split(NL);
+      for(j=0;j<ls.length&&out.length<MAXR;j++){
+        var l0=ls[j].trim().normalize('NFC'),at=l0.toLowerCase().indexOf(q);
+        if(at>=0)out.push({ch:i,a:{ln:book.chs[i].l0+j},line:l0,at:at});
+      }
+    }
+  }else{
+    var sc=await epubScan(book);
+    if(my!==SR.busy)return;
+    for(i=0;i<sc.lines.length&&out.length<MAXR;i++){
+      var l1=sc.lines[i].normalize('NFC'),at2=l1.toLowerCase().indexOf(q);
+      if(at2>=0)out.push({ch:sc.map[i].ch,a:{blk:sc.map[i].blk},line:l1,at:at2});
+    }
+  }
+  if(my!==SR.busy)return;
+  st.textContent=out.length?('결과 '+out.length+'개'+(out.length>=MAXR?' (처음 '+MAXR+'개만 보여요)':'')):'결과가 없어요.';
+  out.forEach(function(r){
+    var b=document.createElement('button'),sc2=document.createElement('div'),tx=document.createElement('div');
+    b.className='sr';
+    sc2.className='sc';
+    sc2.textContent=book.chs[r.ch].title||'';
+    tx.appendChild(snip(r.line,r.at,q.length));
+    b.appendChild(sc2);
+    b.appendChild(tx);
+    b.onclick=function(){$('srp').hidden=true;go(r.ch,0,r.a)};
+    box.appendChild(b);
+  });
+}
+$('bSrch').onclick=function(){
+  if(!book)return;
+  $('srp').hidden=false;
+  $('sbi').focus();
+};
+$('srx').onclick=function(){$('srp').hidden=true};
+$('sbg').onclick=runSearch;
+$('sbi').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();runSearch()}};
 
 async function openBuf(buf,name,size){
   raw={buf:buf,name:name};
   var isEpub=name.toLowerCase().slice(-5)==='.epub';
   var b=isEpub?await buildEpub(buf,{name:name,size:size}):buildTxt(buf,name);
+  if(tedit)setTedit(false);
+  tocEd=false;
+  $('srl').innerHTML='';$('sbs').textContent='';
   startBook(finishBook(b),null);
 }
 async function openFile(f){
@@ -1291,20 +1582,30 @@ function startBook(b,pos){
   applyFs();
   var p=pos||lsGet('rd_pos_'+b.key);
   page=0;
-  if(p&&typeof p.ch==='number'&&p.ch<b.chs.length)go(p.ch,{f:p.f||0});
-  else go(0,0);
+  if(p&&typeof p.ch==='number'&&p.ch<b.chs.length){
+    if(p.ln!==undefined)go(p.ch,0,{ln:p.ln});
+    else go(p.ch,{f:p.f||0});
+  }else go(0,0);
 }
-function reparse(){
-  if(book&&book.type==='txt'&&raw){
-    var c=book.chs[cur];
-    var nb=finishBook(buildTxt(raw.buf,raw.name));
-    var fr=pages>1?page/pages:0;
-    var target=mul((c.cum+mul(c.weight,fr))/book.total,nb.total);
-    var i=0;
-    while(i<nb.chs.length-1&&nb.chs[i].cum+nb.chs[i].weight<=target)i++;
-    var ff=(target-nb.chs[i].cum)/nb.chs[i].weight;
-    startBook(nb,{ch:i,f:Math.min(0.999,Math.max(0,ff))});
+function reparse(ln){
+  if(!(book&&book.type==='txt'&&raw))return;
+  var c=book.chs[cur];
+  var nb=finishBook(buildTxt(raw.buf,raw.name));
+  var fr=pages>1?page/pages:0;
+  var i=0,pos=null,target,ff;
+  if(typeof ln==='number'){
+    for(i=0;i<nb.chs.length;i++){
+      if(ln>=nb.chs[i].l0&&ln<nb.chs[i].l0+nb.chs[i].nl){pos={ch:i,ln:ln};break}
+    }
   }
+  if(!pos){
+    target=mul((c.cum+mul(c.weight,fr))/book.total,nb.total);
+    i=0;
+    while(i<nb.chs.length-1&&nb.chs[i].cum+nb.chs[i].weight<=target)i++;
+    ff=(target-nb.chs[i].cum)/nb.chs[i].weight;
+    pos={ch:i,f:Math.min(0.999,Math.max(0,ff))};
+  }
+  startBook(nb,pos);
 }
 
 $('f').onchange=function(e){
@@ -1335,6 +1636,11 @@ $('sTm').onchange=function(){
   if(book){try{localStorage.removeItem('rd_toc_'+book.key)}catch(e){}}
   reparse();
 };
+$('sSp').onchange=function(){
+  S.split=parseInt(this.value,10)||12000;
+  applySettings();
+  reparse();
+};
 $('sEn').onchange=function(){S.enc=this.value;applySettings();reparse()};
 
 sl.addEventListener('input',function(){
@@ -1361,6 +1667,12 @@ vp.addEventListener('touchend',function(e){
 },{passive:true});
 vp.addEventListener('click',function(e){
   if(swiped||!book)return;
+  if(tedit){
+    var te=e.target.closest?e.target.closest('[data-ln],[data-blk]'):null;
+    e.preventDefault();
+    if(te)editTap(te);
+    return;
+  }
   if(S.fs&&ov){hideOv();return}
   if(e.target.tagName==='IMG'){zOpen(e.target.src);return}
   var a=e.target.closest?e.target.closest('a'):null;
@@ -1433,13 +1745,21 @@ zm.addEventListener('wheel',function(e){
   zApply();
 },{passive:false});
 
+var PN=['tocp','trp','setp','sheet','edp','libp','thp','srp','homep'];
+function anyPanel(){
+  var i;
+  for(i=0;i<PN.length;i++){if(!$(PN[i]).hidden)return true}
+  return false;
+}
 document.addEventListener('keydown',function(e){
+  var i;
   if(e.key==='Escape'){
     zClose();
-    $('tocp').hidden=true;$('trp').hidden=true;$('setp').hidden=true;$('sheet').hidden=true;$('edp').hidden=true;$('libp').hidden=true;$('thp').hidden=true;
+    for(i=0;i<PN.length-1;i++)$(PN[i]).hidden=true;
     return;
   }
-  if(!zm.hidden||!$('tocp').hidden||!$('trp').hidden||!$('setp').hidden||!$('libp').hidden||!$('edp').hidden||!$('thp').hidden||!$('homep').hidden)return;
+  if(!zm.hidden||anyPanel())return;
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev()}
 });
@@ -1545,6 +1865,20 @@ function parseTags(s){
   return out;
 }
 
+/* ---- 검색용 정규화 (iOS 한글 파일명 NFD 대응, 초성 검색) ---- */
+var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function nz(s){return String(s||'').normalize('NFC').toLowerCase()}
+function nsp(s){return nz(s).replace(/\s+/g,'')}
+function chos(s){
+  var o='',i,c;
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    o+=(c>=44032&&c<=55203)?CHO.charAt(Math.floor((c-44032)/588)):s.charAt(i);
+  }
+  return o;
+}
+function jamoOnly(s){return /^[ㄱ-ㅎ]+$/.test(s)}
+
 function genThumb(title,tag){
   var c=document.createElement('canvas');c.width=150;c.height=200;
   var x=c.getContext('2d'),h=0,i;
@@ -1630,12 +1964,12 @@ async function epubMeta(buf){
 
 async function addOne(f,dir,isE){
   var buf=await f.arrayBuffer();
-  var title=f.name.replace(/[.][^.]+$/,''),thumb=null,author='',m,gt;
+  var title=f.name.replace(/[.][^.]+$/,'').normalize('NFC'),thumb=null,author='',m,gt;
   if(isE){
     try{
       m=await epubMeta(buf);
-      if(m.title)title=m.title;
-      if(m.author)author=m.author;
+      if(m.title)title=m.title.normalize('NFC');
+      if(m.author)author=m.author.normalize('NFC');
       thumb=m.thumb;
     }catch(e){}
   }
@@ -1688,16 +2022,23 @@ function cmpFn(){
   };
 }
 function matchF(f){
-  var q=(L.q||'').trim().toLowerCase(),tg=f.tags||[],ws,hay,i,w;
+  var q=nz(L.q||'').trim(),tg=f.tags||[],ws,hay,hs,hc,tgs,i,w;
   if(L.fav&&!f.fav)return false;
   if(L.tag&&tg.indexOf(L.tag)<0)return false;
-  if(q){
-    hay=((f.title||'')+' '+(f.author||'')+' '+tg.join(' ')).toLowerCase();
-    ws=q.split(/\s+/);
-    for(i=0;i<ws.length;i++){
-      w=ws[i].replace(/^#+/,'');
-      if(w&&hay.indexOf(w)<0)return false;
-    }
+  if(!q)return true;
+  hay=nz([f.title,f.author,tg.join(' '),String(f.name||'').replace(/[.][^.]+$/,''),f.path].join(' '));
+  hs=hay.replace(/\s+/g,'');
+  hc=chos(hs);
+  tgs=nz(tg.join(' '));
+  ws=q.split(/\s+/);
+  for(i=0;i<ws.length;i++){
+    w=ws[i];
+    if(!w)continue;
+    if(w.charAt(0)==='#'){
+      w=w.slice(1);
+      if(!w)continue;
+      if(tgs.indexOf(w)<0)return false;
+    }else if(hay.indexOf(w)<0&&hs.indexOf(w)<0&&!(jamoOnly(w)&&hc.indexOf(w)>=0))return false;
   }
   return true;
 }
@@ -1759,6 +2100,12 @@ async function toggleFav(f){
   await putMeta(f);
   refresh();
 }
+function filterTag(t){
+  L.q='';L.fav=false;L.tag=t;
+  $('lsq').value='';
+  if($('libp').hidden)showLib();
+  else renderLib();
+}
 function folderCard(p){
   var d=document.createElement('div');
   d.className='card';
@@ -1779,7 +2126,7 @@ function folderCard(p){
   sb.className='sub';
   sb.textContent=countIn(p)+'개 파일';
   d.appendChild(sb);
-  d.onclick=function(){goPath(p)};
+  d.onclick=function(){L.q='';L.tag='';L.fav=false;$('lsq').value='';goPath(p)};
   return d;
 }
 function fileCard(f){
@@ -1818,6 +2165,18 @@ function fileCard(f){
     au.className='au';
     au.textContent=f.author;
     d.appendChild(au);
+  }
+  var tgs=f.tags||[];
+  if(tgs.length){
+    var tg=document.createElement('div');
+    tg.className='tg';
+    tgs.forEach(function(t){
+      var sp=document.createElement('span');
+      sp.textContent='#'+t;
+      sp.onclick=function(e){e.stopPropagation();filterTag(t)};
+      tg.appendChild(sp);
+    });
+    d.appendChild(tg);
   }
   var sb=document.createElement('div');
   sb.className='sub';
@@ -1860,13 +2219,18 @@ function renderLib(){
   var subs=[],fl;
   if(filt){
     fl=L.files.filter(matchF);
+    var qs=nsp(L.q||'');
+    if(qs&&!L.tag&&!L.fav){
+      subs=allFolders().filter(function(p){return nsp(baseName(p)).indexOf(qs)>=0});
+      subs.sort(function(a,b){return nat(baseName(a),baseName(b))});
+    }
   }else{
     subs=allFolders().filter(function(p){return parentOf(p)===L.path});
     subs.sort(function(a,b){return nat(baseName(a),baseName(b))});
     fl=L.files.filter(function(f){return f.path===L.path});
   }
   fl.sort(cmpFn());
-  $('lst').textContent=filt?fl.length+'개 찾았어요':'';
+  $('lst').textContent=filt?(subs.length?subs.length+'개 폴더 · ':'')+fl.length+'개 찾았어요':'';
   subs.forEach(function(p){grid.appendChild(folderCard(p))});
   fl.forEach(function(f){grid.appendChild(fileCard(f))});
   if(!subs.length&&!fl.length){
@@ -1931,7 +2295,7 @@ async function doMove(f,p){
 }
 function folderMenu(p){
   sheet(baseName(p),[
-    {label:'열기',fn:function(){goPath(p)}},
+    {label:'열기',fn:function(){L.q='';L.tag='';L.fav=false;$('lsq').value='';goPath(p)}},
     {label:'이름 바꾸기',fn:function(){renameFolder(p)}},
     {label:'폴더 삭제',fn:function(){deleteFolder(p)}}
   ]);
@@ -2118,7 +2482,7 @@ async function thSearch(){
 }
 function openFinder(f){
   TH.f=f;TH.sel=null;
-  $('thi').value=f.title;
+  $('thi').value=f.title+(f.author?' '+f.author:'');
   $('tha').disabled=true;
   $('thr').innerHTML='';
   $('ths').textContent='';
@@ -2229,6 +2593,82 @@ $('rFav').onclick=async function(e){
   updFavRow();
 };
 
+/* ---- 서재 정보 백업 / 복원 ---- */
+async function exportBackup(){
+  try{
+    await loadLib();
+    var data={v:1,t:Date.now(),files:[],pos:{},toc:{},man:{},folders:[]};
+    L.files.forEach(function(f){
+      var k=f.name+'_'+f.size,p=lsGet('rd_pos_'+k),o=lsGet('rd_toc_'+k),m=lsGet('rd_man_'+k);
+      data.files.push({
+        name:f.name,size:f.size,path:f.path,title:f.title,author:f.author||'',tags:f.tags||[],
+        fav:!!f.fav,opened:f.opened||0,added:f.added,
+        thumb:(!f.auto&&f.thumb&&String(f.thumb).indexOf('data:')===0)?f.thumb:null
+      });
+      if(p)data.pos[k]=p;
+      if(o)data.toc[k]=o;
+      if(m)data.man[k]=m;
+    });
+    data.folders=L.folders.map(function(x){return x.path});
+    var d=new Date(),fn='reader-backup-'+d.getFullYear()+String(d.getMonth()+101).slice(1)+String(d.getDate()+100).slice(1)+'.json';
+    var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    var file=new File([blob],fn,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+      return;
+    }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=fn;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    alert('백업하지 못했어요. ('+(e&&e.message?e.message:e)+')');
+  }
+}
+async function importBackup(file){
+  var j,i,k,hit=0,miss=0,map={};
+  try{j=JSON.parse(await file.text())}catch(e){alert('백업 파일을 읽을 수 없어요.');return}
+  if(!j||!j.files){alert('백업 파일 형식이 달라요.');return}
+  try{
+    await loadLib();
+    L.files.forEach(function(f){map[f.name+'_'+f.size]=f});
+    for(i=0;i<j.files.length;i++){
+      var e=j.files[i],f=map[e.name+'_'+e.size];
+      if(!f){miss++;continue}
+      if(e.title)f.title=e.title;
+      f.author=e.author||'';
+      f.tags=e.tags||[];
+      f.fav=!!e.fav;
+      if(e.opened)f.opened=e.opened;
+      if(typeof e.path==='string')f.path=e.path;
+      if(e.thumb&&String(e.thumb).indexOf('data:')===0){f.thumb=e.thumb;f.auto=false}
+      await putMeta(f);
+      hit++;
+    }
+    for(k in (j.pos||{}))lsSet('rd_pos_'+k,j.pos[k]);
+    for(k in (j.toc||{}))lsSet('rd_toc_'+k,j.toc[k]);
+    for(k in (j.man||{}))lsSet('rd_man_'+k,j.man[k]);
+    for(i=0;i<(j.folders||[]).length;i++){
+      await req(store('folders','readwrite').put({path:j.folders[i]}));
+    }
+    await loadLib();
+    refresh();
+    alert('복원했어요. 일치한 책 '+hit+'권'+(miss?' · 서재에 없는 책 '+miss+'권 (파일을 추가한 뒤 다시 가져오면 정보가 채워져요)':''));
+  }catch(er){
+    alert('복원하지 못했어요. ('+(er&&er.message?er.message:er)+')');
+  }
+}
+$('bkEx').onclick=exportBackup;
+$('bkIm').onclick=function(){$('fj').click()};
+$('fj').onchange=function(e){
+  var f=e.target.files[0];
+  e.target.value='';
+  if(f)importBackup(f);
+};
+
 $('bLib').onclick=showLib;
 $('libx').onclick=function(){$('libp').hidden=true};
 $('lSort').onchange=function(){L.sort=this.value;lsSet('rd_sort',L.sort);renderLib()};
@@ -2237,6 +2677,11 @@ $('lsq').oninput=function(){
   var v=this.value;
   clearTimeout(sqT);
   sqT=setTimeout(function(){L.q=v;renderLib()},200);
+};
+$('lsx').onclick=function(){
+  $('lsq').value='';
+  L.q='';
+  renderLib();
 };
 $('lfav').onclick=function(){L.fav=!L.fav;renderLib()};
 $('lAdd').onclick=function(){
@@ -2265,7 +2710,7 @@ window.__lib=1;
 <script>
 (function(){
   var t=document.getElementById('ttl');
-  if(window.__core&&window.__lib)t.textContent='리더 · v4';
+  if(window.__core&&window.__lib)t.textContent='리더 · v5';
   else if(window.__core)t.textContent='서재 오류 (읽기는 가능)';
 })();
 </script>
