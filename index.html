@@ -58,7 +58,8 @@ button:disabled,select:disabled{opacity:0.45}
 
 .panel{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line)}
-.ph span{display:flex;gap:6px}
+.ph span{display:flex;gap:6px;flex:none}
+.ph b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
 #tocl{flex:1;overflow:auto}
 .ti{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 16px;font-size:15px}
 .ti.on{color:var(--acc);font-weight:600}
@@ -91,12 +92,15 @@ button:disabled,select:disabled{opacity:0.45}
 #tgw.open #ltags{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:40vh}
 #ltx{flex:none;font-size:12px;padding:5px 10px;white-space:nowrap}
 #lst{font-size:12px;color:var(--mut);padding:4px 14px;min-height:22px}
+#lst button{font-size:12px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 #lgrid,#thr{flex:1;overflow:auto;padding:10px 12px 24px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px;align-content:start;-webkit-overflow-scrolling:touch}
 .card{position:relative;display:flex;flex-direction:column;gap:4px;font-size:12px;cursor:pointer;min-width:0}
 .card .th{position:relative;width:100%;padding-top:133%;border-radius:6px;background:var(--bar);border:1px solid var(--line);overflow:hidden}
 .card .thi{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center}
 .card .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:keep-all}
 .card .au{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ep{color:var(--fg);font-size:11px;font-weight:600;opacity:0.85;white-space:nowrap}
+.card .ep.no{color:var(--mut);font-weight:400;opacity:1}
 .card .tg{display:flex;flex-wrap:wrap;gap:0 5px;line-height:1.35}
 .card .tg span{color:var(--acc);font-size:11px;overflow-wrap:anywhere;word-break:keep-all}
 .card .sub{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -147,18 +151,29 @@ button:disabled,select:disabled{opacity:0.45}
 .sr b{color:var(--acc)}
 
 #gst{padding:6px 14px;font-size:12px;color:var(--mut);min-height:26px;overflow-wrap:anywhere}
-#ggrid{flex:1;overflow:auto;padding:10px 12px 24px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
+#ggrid{--gc:3;flex:1;overflow:auto;padding:0 0 calc(28px + env(safe-area-inset-bottom)) 0;-webkit-overflow-scrolling:touch}
+.ggh{position:-webkit-sticky;position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--bar);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.ggt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ggn{color:var(--acc);margin-right:6px}
+.ggc{flex:none;color:var(--mut);font-size:12px}
+.ggs{display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:8px;padding:10px 12px 14px 12px}
+.gc{min-width:0}
 .gt{position:relative;width:100%;padding-top:133%;border-radius:6px;background:var(--bar);border:1px solid var(--line);overflow:hidden;cursor:pointer}
 .gt img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.gt .gn{position:absolute;left:4px;bottom:4px;z-index:1;font-size:10px;line-height:1;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,0.55);color:#ffffff}
 .gt.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
 .gt.bad::after{content:'⚠';position:absolute;top:50%;left:0;right:0;text-align:center;transform:translateY(-50%);color:var(--mut);font-size:20px}
-.gmore{grid-column:1/-1;height:1px}
-#gb{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;border-top:1px solid var(--line);background:var(--bar)}
-#gb button{flex:1;padding:12px;font-size:15px}
 
 #zm{position:absolute;top:0;left:0;right:0;bottom:0;background:#000000;z-index:9;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #zm img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none}
-#zx{position:absolute;top:12px;right:12px;z-index:10}
+#zbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 12px 22px 12px;background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0));color:#ffffff;font-size:13px}
+#zcnt{flex:none;font-weight:600}
+#zcap{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85}
+#zbar button{flex:none;color:#ffffff;background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.4)}
+.zarr{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:40px;height:64px;padding:0;font-size:30px;line-height:1;color:#ffffff;background:rgba(255,255,255,0.14);border:0;border-radius:10px}
+#zp{left:6px}
+#zn{right:6px}
+@media (hover:none){.zarr{display:none}}
 .hid{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 </style>
 </head>
@@ -210,7 +225,7 @@ window.addEventListener('unhandledrejection',function(e){
     <div id="hmw">
       <div class="hlogo">책</div>
       <h1>리더</h1>
-      <div class="hsub">txt · epub 리더 · v7</div>
+      <div class="hsub">txt · epub 리더 · v8</div>
       <div id="hsw"><input id="hsq" type="text" placeholder="서재 검색 (제목 · 작가 · 태그 · 초성)" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="hsx" hidden>✕</button></div>
       <div id="hSr" hidden><div id="hst"></div><div class="hgrid" id="hsg"></div></div>
       <div id="hCont" class="hcont" hidden></div>
@@ -321,17 +336,17 @@ window.addEventListener('unhandledrejection',function(e){
   </div>
 
   <div id="gap" class="panel" hidden>
-    <div class="ph"><b id="gTitle">책 속 이미지</b><span><button id="gSm">작은 이미지 포함</button><button id="gx">닫기</button></span></div>
+    <div class="ph"><b id="gTitle">책 속 이미지</b><span><button id="gCol">3열</button><button id="gSm">작은 것 포함</button><button id="gx">닫기</button></span></div>
     <div id="gst"></div>
     <div id="ggrid"></div>
-    <div id="gb"><button id="gView" disabled>크게 보기</button><button id="gCover" disabled>표지로 정하기</button></div>
   </div>
 
   <div id="sheet" hidden><div id="sheetb"></div></div>
 
   <div id="zm" hidden>
-    <button id="zx">닫기</button>
+    <div id="zbar"><b id="zcnt" hidden></b><span id="zcap" hidden></span><button id="zcv" hidden>표지로</button><button id="zx">닫기</button></div>
     <img id="zi" alt="">
+    <button id="zp" class="zarr" hidden>‹</button><button id="zn" class="zarr" hidden>›</button>
   </div>
 </div>
 <input id="f" type="file" class="hid">
@@ -1942,24 +1957,51 @@ vp.addEventListener('click',function(e){
   }
 });
 
-var zs=1,zx0=0,zy0=0,zd=0,zS=1,pt=null,lastTap=0,zm=$('zm'),zU=null;
+/* ---- 이미지 크게 보기 (핀치 확대 · 갤러리 모드에서는 좌우로 넘기기) ---- */
+var zs=1,zx0=0,zy0=0,zd=0,zS=1,pt=null,lastTap=0,zm=$('zm'),zU=null,zNav=null,zOnClose=null,zCvF=null,zSw=null,zMt=false;
 function zApply(){$('zi').style.transform='translate('+zx0+'px,'+zy0+'px) scale('+zs+')'}
 function zFree(){if(zU){URL.revokeObjectURL(zU);zU=null}}
-function zOpen(src,own){zFree();$('zi').src=src;if(own)zU=src;zs=1;zx0=0;zy0=0;zApply();zm.hidden=false}
-function zClose(){zm.hidden=true;$('zi').removeAttribute('src');zFree()}
+function zMode(g){
+  $('zcnt').hidden=!g;
+  $('zcap').hidden=!g;
+  $('zp').hidden=!g;
+  $('zn').hidden=!g;
+  $('zcv').hidden=!(g&&zCvF);
+}
+function zSet(src,own){zFree();$('zi').src=src;if(own)zU=src;zs=1;zx0=0;zy0=0;zApply()}
+function zOpen(src,own){zNav=null;zOnClose=null;zCvF=null;zMode(false);zSet(src,own);zm.hidden=false}
+function zGal(nav,onClose,cvF){
+  zNav=nav;zOnClose=onClose||null;zCvF=cvF||null;
+  zMode(true);
+  zs=1;zx0=0;zy0=0;zApply();
+  zm.hidden=false;
+}
+function zClose(){
+  var cb=zOnClose;
+  zNav=null;zOnClose=null;zCvF=null;
+  zm.hidden=true;
+  $('zi').removeAttribute('src');
+  zFree();
+  if(cb){try{cb()}catch(e){}}
+}
 function zDist(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
 $('zx').onclick=zClose;
-zm.addEventListener('click',function(e){if(e.target===zm)zClose()});
+$('zcv').onclick=function(){if(zCvF)zCvF()};
+$('zp').onclick=function(e){e.stopPropagation();if(zNav)zNav(-1)};
+$('zn').onclick=function(e){e.stopPropagation();if(zNav)zNav(1)};
+zm.addEventListener('click',function(e){if(e.target===zm&&!zNav)zClose()});
 zm.addEventListener('touchstart',function(e){
-  if(e.touches.length===2){zd=zDist(e);zS=zs;pt=null}
+  if(e.touches.length===2){zd=zDist(e);zS=zs;pt=null;zMt=true;zSw=null}
   else if(e.touches.length===1){
     pt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    if(!zMt)zSw={x:e.touches[0].clientX,y:e.touches[0].clientY};
     var n=Date.now();
     if(n-lastTap<300&&e.target.id==='zi'){
       zs=zs>1?1:2.5;
       if(zs===1){zx0=0;zy0=0}
       zApply();
       lastTap=0;
+      zSw=null;
     }else lastTap=n;
   }
 },{passive:true});
@@ -1978,8 +2020,19 @@ zm.addEventListener('touchmove',function(e){
   }
 },{passive:false});
 zm.addEventListener('touchend',function(e){
+  var t,dx,dy;
   if(e.touches.length<2)zd=0;
   if(e.touches.length===1)pt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  if(e.touches.length===0){
+    if(zSw&&zNav&&!zMt&&zs<1.05){
+      t=e.changedTouches[0];
+      dx=t.clientX-zSw.x;
+      dy=t.clientY-zSw.y;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)zNav(dx<0?1:-1);
+    }
+    zSw=null;
+    zMt=false;
+  }
 });
 zm.addEventListener('wheel',function(e){
   e.preventDefault();
@@ -1997,11 +2050,18 @@ function anyPanel(){
 document.addEventListener('keydown',function(e){
   var i;
   if(e.key==='Escape'){
-    zClose();
+    if(!zm.hidden){zClose();return}
     for(i=0;i<PN.length-1;i++)$(PN[i]).hidden=true;
     return;
   }
-  if(!zm.hidden||anyPanel())return;
+  if(!zm.hidden){
+    if(zNav){
+      if(e.key==='ArrowRight'){e.preventDefault();zNav(1)}
+      else if(e.key==='ArrowLeft'){e.preventDefault();zNav(-1)}
+    }
+    return;
+  }
+  if(anyPanel())return;
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev()}
@@ -2309,12 +2369,13 @@ async function importFiles(list){
   await loadLib();
   refresh();
   el.textContent='추가 '+ok+'개'+(dup?' · 이미 있음 '+dup:'')+(bad?' · 실패/건너뜀 '+bad:'')+(lastErr?' ('+lastErr+')':'');
+  if(ok>0&&L.files.some(function(x){return x.eps==null}))await calcAllEps();
 }
 
 async function calcAllEps(){
   var el=$('lst'),list,i,ok=0,f,blob,buf,b;
   try{await loadLib()}catch(e){alert('서재를 열 수 없어요.');return}
-  list=L.files.filter(function(x){return x.eps===undefined});
+  list=L.files.filter(function(x){return x.eps==null});
   if(!list.length){el.textContent='화수가 이미 모두 계산돼 있어요.';return}
   for(i=0;i<list.length;i++){
     f=list[i];
@@ -2328,7 +2389,7 @@ async function calcAllEps(){
       ok++;
     }catch(e){}
   }
-  $('ttl').textContent=book?book.title:'리더 · v7';
+  $('ttl').textContent=book?book.title:'리더 · v8';
   await loadLib();
   refresh();
   el.textContent='화수 계산 완료 ('+ok+'권)';
@@ -2466,6 +2527,7 @@ function folderCard(p){
   d.onclick=function(){clrFilt();goPath(p)};
   return d;
 }
+/* 카드 표시 순서: 썸네일 → 제목 → 작가 → 화수 → 태그 → 용량·진행률 */
 function fileCard(f){
   var d=document.createElement('div');
   d.className='card';
@@ -2503,6 +2565,17 @@ function fileCard(f){
     au.textContent=f.author;
     d.appendChild(au);
   }
+  if(f.eps>0){
+    var ep=document.createElement('div');
+    ep.className='ep';
+    ep.textContent=f.eps+'화';
+    d.appendChild(ep);
+  }else if(f.eps==null){
+    var ep2=document.createElement('div');
+    ep2.className='ep no';
+    ep2.textContent='화수 미계산';
+    d.appendChild(ep2);
+  }
   var tgs=f.tags||[];
   if(tgs.length){
     var tg=document.createElement('div');
@@ -2517,7 +2590,7 @@ function fileCard(f){
   }
   var sb=document.createElement('div');
   sb.className='sub';
-  sb.textContent=(f.eps>0?f.eps+'화 · ':'')+fmtSize(f.size)+(pc>0?' · '+(pc>=0.99?'완독':Math.round(mul(pc,100))+'%'):'');
+  sb.textContent=fmtSize(f.size)+(pc>0?' · '+(pc>=0.99?'완독':Math.round(mul(pc,100))+'%'):'');
   d.appendChild(sb);
   d.onclick=function(){openLib(f)};
   return d;
@@ -2543,6 +2616,17 @@ $('ltx').onclick=function(){
   lsSet('rd_tgo',L.tgo?1:0);
   renderTags();
 };
+function setLst(t){
+  var el=$('lst'),n=0;
+  L.files.forEach(function(f){if(f.eps==null)n++});
+  el.textContent=t;
+  if(n){
+    var b=document.createElement('button');
+    b.textContent='화수 미계산 '+n+'권 · 계산';
+    b.onclick=calcAllEps;
+    el.appendChild(b);
+  }
+}
 function renderLib(){
   var cb=$('lcrumb'),grid=$('lgrid'),acc='',qt=(L.q||'').trim(),parts=[];
   cb.innerHTML='';
@@ -2582,8 +2666,10 @@ function renderLib(){
   }
   if(L.rec)fl.sort(function(a,b){return (b.opened||0)-(a.opened||0)});
   else fl.sort(cmpFn());
-  if(L.rec&&!qt&&!L.tag&&!L.fav)$('lst').textContent=fl.length?'최근 읽은 순 · '+fl.length+'권':'';
-  else $('lst').textContent=filt?(subs.length?subs.length+'개 폴더 · ':'')+fl.length+'개 찾았어요':'';
+  var lt;
+  if(L.rec&&!qt&&!L.tag&&!L.fav)lt=fl.length?'최근 읽은 순 · '+fl.length+'권':'';
+  else lt=filt?(subs.length?subs.length+'개 폴더 · ':'')+fl.length+'개 찾았어요':'';
+  setLst(lt);
   subs.forEach(function(p){grid.appendChild(folderCard(p))});
   fl.forEach(function(f){grid.appendChild(fileCard(f))});
   if(!subs.length&&!fl.length){
@@ -2873,13 +2959,12 @@ $('thq').onsubmit=function(e){e.preventDefault();thSearch()};
 $('tha').onclick=applyThumb;
 
 /* ---- 책 속 이미지 모아보기 (epub) ----
-   이미지가 많아도 튕기지 않도록:
-   · 원본 대신 작은 미리보기(최대 240x320)로 줄여서 표시
-   · 한 번에 2장씩만 줄이기 작업
-   · 화면에서 멀어진 칸은 이미지 메모리 해제
-   · 120칸씩 나눠서 그리기 */
-var G={z:null,items:[],list:[],f:null,sel:null,selEl:null,io:null,small:false,st:null,cache:null,shown:0,more:null};
-var GBATCH=120,GCACHE=240;
+   · 화(목차)별로 묶어서 위에서 아래로 쭉 스크롤하며 볼 수 있어요
+   · 칸을 누르면 바로 크게 보이고, 좌우로 넘기며 다음/이전 이미지를 볼 수 있어요
+   · 이미지가 많아도 튕기지 않도록: 작은 미리보기만 만들고, 한 번에 2장씩 처리,
+     화면에서 멀어진 칸은 메모리 해제 */
+var G={z:null,b:null,items:[],groups:[],flat:[],tiles:[],grps:[],f:null,io:null,small:false,st:null,cache:null,tk:0,vi:-1,mk:null,cols:lsGet('rd_gcols')||3};
+var GCACHE=240,GV={tk:0};
 function gCachePut(k,b){
   if(!G.cache)return;
   G.cache.set(k,b);
@@ -2969,7 +3054,6 @@ function gPump(st){
 function gObs(es){
   es.forEach(function(en){
     var d=en.target,b;
-    if(d===G.more){if(en.isIntersecting)gMore();return}
     if(en.isIntersecting){
       d._want=1;
       if(d._url)return;
@@ -2984,133 +3068,268 @@ function gObs(es){
   if(G.st)gPump(G.st);
 }
 function gTile(it){
-  var d=document.createElement('div'),im=document.createElement('img');
+  var d=document.createElement('div'),im=document.createElement('img'),nb=document.createElement('span');
   d.className='gt';
   im.alt='';
   im.decoding='async';
+  nb.className='gn';
+  nb.textContent=String(it.idx+1);
   d.appendChild(im);
+  d.appendChild(nb);
   d._it=it;
-  if(G.sel===it){d.classList.add('sel');G.selEl=d}
-  d.onclick=function(){gPick(d)};
+  d.onclick=function(){gOpenV(it.idx)};
   return d;
 }
-function gPick(d){
-  var it=d._it;
-  if(G.sel===it){gView();return}
-  if(G.selEl)G.selEl.classList.remove('sel');
-  d.classList.add('sel');
-  G.sel=it;G.selEl=d;
-  $('gView').disabled=false;
-  $('gCover').disabled=!G.f;
-  $('gst').textContent=baseName(it.n)+' · '+fmtSize(it.us)+' (한 번 더 누르면 크게 보기)';
+function gTog(gi,on){
+  var g=G.grps[gi],open;
+  if(!g)return;
+  open=(on===undefined)?g.grid.hidden:on;
+  g.grid.hidden=!open;
+  g.cn.textContent=g.n+'장 '+(open?'▾':'▸');
 }
-function gMore(){
-  var box=$('ggrid'),end=Math.min(G.list.length,G.shown+GBATCH),i,tiles=[],fr=document.createDocumentFragment(),t;
-  if(!G.io)return;
-  if(G.more){G.io.unobserve(G.more);if(G.more.parentNode)G.more.parentNode.removeChild(G.more);G.more=null}
-  for(i=G.shown;i<end;i++){t=gTile(G.list[i]);tiles.push(t);fr.appendChild(t)}
-  G.shown=end;
-  box.appendChild(fr);
-  tiles.forEach(function(x){G.io.observe(x)});
-  if(G.shown<G.list.length){
-    G.more=document.createElement('div');
-    G.more.className='gmore';
-    box.appendChild(G.more);
-    G.io.observe(G.more);
-  }
+function gCols(){
+  $('ggrid').style.setProperty('--gc',String(G.cols));
+  $('gCol').textContent=G.cols+'열';
 }
 function gStop(){
-  var ts=$('ggrid').children,i;
+  var ts=$('ggrid').querySelectorAll('.gt'),i;
   if(G.io){G.io.disconnect();G.io=null}
   for(i=0;i<ts.length;i++){if(ts[i]._url)gHide(ts[i])}
-  G.st=null;G.more=null;
+  G.st=null;
 }
 function closeGallery(){
+  G.tk++;GV.tk++;
   $('gap').hidden=true;
   gStop();
-  G.cache=null;
-  G.z=null;G.items=[];G.list=[];G.sel=null;G.selEl=null;
+  G.cache=null;G.z=null;G.b=null;
+  G.items=[];G.groups=[];G.flat=[];G.tiles=[];G.grps=[];G.vi=-1;G.mk=null;
   $('ggrid').innerHTML='';
 }
-function renderGallery(){
-  var box=$('ggrid'),hid;
-  gStop();
-  box.innerHTML='';
-  box.scrollTop=0;
-  G.st={q:[],run:0};
-  G.list=G.items.filter(function(x){return G.small||x.us>=4096});
-  G.shown=0;G.sel=null;G.selEl=null;
-  hid=G.items.length-G.list.length;
-  $('gView').disabled=true;
-  $('gCover').disabled=true;
-  $('gCover').hidden=!G.f;
-  $('gSm').textContent=G.small?'작은 이미지 숨기기':'작은 이미지 포함';
-  if(!G.list.length){
-    $('gst').textContent=G.items.length?'큰 이미지가 없어요. 위의 작은 이미지 포함을 눌러 보세요.':'이 책에는 이미지가 없어요.';
+
+/* 이미지가 어느 화에 들어 있는지 분석 */
+function gLab(b,q){
+  var t,l,s='';
+  if(q<0)return{n:'',t:'표지 · 앞부분'};
+  t=b.toc[q];
+  l=b.lab&&b.lab[q];
+  if(l&&l.x)s='공지';
+  else if(l&&l.s!=='')s=l.s+'화';
+  return{n:s,t:(t&&t.title)||('항목 '+(q+1))};
+}
+async function gIndex(my){
+  var z=G.z,b=G.b,items=G.items,byName={},seen={},groups=[],gmap={},first={},map=[],last=-1,i,m,html,re,p,it,key,g,lb,rest;
+  items.forEach(function(x){byName[x.n]=x});
+  if(!b||!b.chs){
+    G.groups=[{n:'',t:'전체 이미지',items:items.slice()}];
     return;
   }
-  $('gst').textContent=G.list.length+'개'+(hid?' · 작은 이미지 '+hid+'개 숨김':'')+' · 눌러서 고르고, 한 번 더 누르면 크게 봐요.';
-  G.io=new IntersectionObserver(gObs,{root:box,rootMargin:'400px 0px'});
-  gMore();
+  (b.toc||[]).forEach(function(t,q){if(first[t.ch]===undefined)first[t.ch]=q});
+  for(i=0;i<b.chs.length;i++){
+    if(first[i]!==undefined)last=first[i];
+    map.push(last);
+  }
+  for(i=0;i<b.chs.length;i++){
+    if(my!==G.tk)return;
+    if(i%4===0)$('gst').textContent='화별로 정리하는 중… '+(i+1)+' / '+b.chs.length;
+    try{html=await text(z,b.chs[i].path)}catch(e){continue}
+    re=/(?:src|href)\s*=\s*["']([^"']+)["']/gi;
+    while((m=re.exec(html))){
+      if(/^data:/i.test(m[1]))continue;
+      p=resolve(b.chs[i].path,m[1]);
+      it=byName[p];
+      if(!it||seen[p])continue;
+      seen[p]=1;
+      key=map[i];
+      g=gmap[key];
+      if(!g){
+        lb=gLab(b,key);
+        g={n:lb.n,t:lb.t,items:[]};
+        gmap[key]=g;
+        groups.push(g);
+      }
+      g.items.push(it);
+    }
+  }
+  rest=items.filter(function(x){return !seen[x.n]});
+  if(rest.length)groups.push({n:'',t:groups.length?'본문에 쓰이지 않은 이미지':'전체 이미지',items:rest});
+  G.groups=groups;
 }
-async function gView(){
-  var it=G.sel,z=G.z,data;
-  if(!it||!z)return;
-  $('gView').disabled=true;
-  try{data=await readEntry(z,it.n)}catch(e){data=null}
-  $('gView').disabled=!G.sel;
-  if(G.z!==z)return;
-  if(!data){alert('이미지를 열지 못했어요.');return}
-  zOpen(URL.createObjectURL(new Blob([data],{type:mime(it.n)})),true);
-}
-function openGallery(z,f,title){
+async function openGallery(z,f,title,b){
   var names=Object.keys(z.files).filter(function(n){
     return /[.](jpe?g|png|gif|webp|svg)$/i.test(n)&&n.indexOf('__MACOSX')<0;
-  });
+  }),my;
   names.sort(nat);
   gStop();
-  G.z=z;G.f=f||null;G.small=false;
+  my=++G.tk;
+  G.z=z;G.b=b||null;G.f=f||null;G.small=false;
   G.cache=new Map();
+  G.groups=[];G.flat=[];G.tiles=[];G.grps=[];G.vi=-1;G.mk=null;
   G.items=names.map(function(n){return{n:n,us:z.files[n].us}});
   $('gTitle').textContent=title?'이미지 · '+title:'책 속 이미지';
+  $('ggrid').innerHTML='';
+  $('gst').textContent=G.items.length?'화별로 정리하는 중…':'';
   $('gap').hidden=false;
+  gCols();
+  if(G.items.length){
+    try{await gIndex(my)}
+    catch(e){G.groups=[{n:'',t:'전체 이미지',items:G.items.slice()}]}
+    if(my!==G.tk||G.z!==z)return;
+  }
   renderGallery();
 }
 async function galleryFromLib(f){
   try{
     var blob=await req(store('data','readonly').get(f.id));
     if(!blob){alert('저장된 파일 데이터를 찾을 수 없어요.');return}
-    var buf=await new Response(blob).arrayBuffer();
-    var z=await unzip(buf);
-    openGallery(z,f,f.title);
+    var buf=await new Response(blob).arrayBuffer(),b=null,z,my;
+    G.tk++;
+    my=G.tk;
+    $('ggrid').innerHTML='';
+    $('gTitle').textContent='이미지 · '+f.title;
+    $('gst').textContent='책 구조 분석 중…';
+    $('gap').hidden=false;
+    try{
+      b=await buildEpub(buf,{name:f.name,size:f.size});
+      calcLabels(b);
+      z=b.z;
+    }catch(e){
+      b=null;
+      z=await unzip(buf);
+    }
+    if(my!==G.tk||$('gap').hidden)return;
+    openGallery(z,f,f.title,b);
   }catch(e){
+    $('gap').hidden=true;
     alert('이미지를 불러오지 못했어요. ('+(e&&e.message?e.message:e)+')');
+  }
+}
+
+function renderGallery(){
+  var box=$('ggrid'),fr=document.createDocumentFragment(),hid=0;
+  gStop();
+  box.innerHTML='';
+  box.scrollTop=0;
+  gCols();
+  G.st={q:[],run:0};
+  G.flat=[];G.tiles=[];G.grps=[];G.vi=-1;G.mk=null;
+  $('gSm').textContent=G.small?'작은 것 숨김':'작은 것 포함';
+  if(!G.small)G.items.forEach(function(x){if(x.us<4096)hid++});
+  G.groups.forEach(function(g){
+    var its=g.items.filter(function(x){return G.small||x.us>=4096}),gi,sec,hd,tt,cn,grid,nb;
+    if(!its.length)return;
+    gi=G.grps.length;
+    sec=document.createElement('div');
+    sec.className='gg';
+    hd=document.createElement('div');
+    hd.className='ggh';
+    tt=document.createElement('span');
+    tt.className='ggt';
+    if(g.n){
+      nb=document.createElement('b');
+      nb.className='ggn';
+      nb.textContent=g.n;
+      tt.appendChild(nb);
+    }
+    tt.appendChild(document.createTextNode(g.t));
+    cn=document.createElement('span');
+    cn.className='ggc';
+    cn.textContent=its.length+'장 ▾';
+    hd.appendChild(tt);
+    hd.appendChild(cn);
+    grid=document.createElement('div');
+    grid.className='ggs';
+    its.forEach(function(it){
+      var c=document.createElement('div'),d;
+      it.idx=G.flat.length;
+      it.gi=gi;
+      it.gl=(g.n?g.n+' · ':'')+g.t;
+      G.flat.push(it);
+      d=gTile(it);
+      c.className='gc';
+      c.appendChild(d);
+      grid.appendChild(c);
+      G.tiles.push(d);
+    });
+    G.grps.push({grid:grid,cn:cn,n:its.length});
+    hd.onclick=function(){gTog(gi)};
+    sec.appendChild(hd);
+    sec.appendChild(grid);
+    fr.appendChild(sec);
+  });
+  box.appendChild(fr);
+  if(!G.flat.length){
+    $('gst').textContent=G.items.length?'큰 이미지가 없어요. 위의 작은 것 포함을 눌러 보세요.':'이 책에는 이미지가 없어요.';
+    return;
+  }
+  G.io=new IntersectionObserver(gObs,{root:box,rootMargin:'500px 0px'});
+  G.tiles.forEach(function(d){G.io.observe(d)});
+  $('gst').textContent=G.flat.length+'장 · '+G.grps.length+'개 구간'+(hid?' · 작은 이미지 '+hid+'개 숨김':'')+' · 누르면 크게 보고, 옆으로 넘겨요. 구간 제목을 누르면 접혀요.';
+}
+
+/* 크게 보기 + 좌우로 넘기기 */
+function gOpenV(i){
+  zGal(gStep,gViewClosed,G.f?gSetCover:null);
+  gSetV(i);
+}
+async function gSetV(i){
+  var n=G.flat.length,it,my,z=G.z,data=null;
+  if(i<0||i>=n)return;
+  it=G.flat[i];
+  my=++GV.tk;
+  G.vi=i;
+  $('zcnt').textContent=(i+1)+' / '+n;
+  $('zcap').textContent=it.gl;
+  $('zi').style.opacity='0.3';
+  try{data=await readEntry(z,it.n)}catch(e){data=null}
+  if(my!==GV.tk||G.z!==z)return;
+  if(!data){$('zcap').textContent='이미지를 열지 못했어요';return}
+  zSet(URL.createObjectURL(new Blob([data],{type:mime(it.n)})),true);
+  $('zi').style.opacity='1';
+}
+function gStep(d){
+  var i=G.vi+d;
+  if(i<0||i>=G.flat.length)return;
+  gSetV(i);
+}
+function gViewClosed(){
+  var d=G.tiles[G.vi];
+  GV.tk++;
+  $('zi').style.opacity='1';
+  if(!d)return;
+  gTog(d._it.gi,true);
+  if(G.mk)G.mk.classList.remove('sel');
+  d.classList.add('sel');
+  G.mk=d;
+  setTimeout(function(){try{d.scrollIntoView({block:'center'})}catch(e){}},0);
+}
+async function gSetCover(){
+  var it=G.flat[G.vi],f=G.f,z=G.z,data;
+  if(!it||!f)return;
+  if(!confirm('이 이미지를 "'+f.title+'"의 표지로 정할까요?'))return;
+  $('zcv').disabled=true;
+  $('zcap').textContent='표지로 적용하는 중…';
+  try{
+    data=await readEntry(z,it.n);
+    f.thumb=await thumbFromBytes(data,mime(it.n));
+    f.auto=false;
+    await putMeta(f);
+    $('zcv').disabled=false;
+    zOnClose=null;
+    zClose();
+    closeGallery();
+    refresh();
+  }catch(e){
+    $('zcv').disabled=false;
+    $('zcap').textContent='적용하지 못했어요. ('+(e&&e.message?e.message:e)+')';
   }
 }
 $('gx').onclick=closeGallery;
 $('gSm').onclick=function(){G.small=!G.small;renderGallery()};
-$('gView').onclick=gView;
-$('gCover').onclick=async function(){
-  var it=G.sel,f=G.f,data;
-  if(!it||!f)return;
-  $('gCover').disabled=true;
-  $('gst').textContent='표지로 적용하는 중…';
-  try{
-    data=await readEntry(G.z,it.n);
-    f.thumb=await thumbFromBytes(data,mime(it.n));
-    f.auto=false;
-    await putMeta(f);
-    closeGallery();
-    refresh();
-  }catch(e){
-    $('gst').textContent='적용하지 못했어요. ('+(e&&e.message?e.message:e)+')';
-    $('gCover').disabled=false;
-  }
-};
+$('gCol').onclick=function(){G.cols=G.cols>=5?2:G.cols+1;lsSet('rd_gcols',G.cols);gCols()};
 $('rImg').onclick=function(){
   if(!book||book.type!=='epub')return;
   $('setp').hidden=true;
-  openGallery(book.z,curFile(),book.title);
+  openGallery(book.z,curFile(),book.title,book);
 };
 
 /* ---- 홈 화면 ---- */
@@ -3341,7 +3560,7 @@ window.__lib=1;
 <script>
 (function(){
   var t=document.getElementById('ttl');
-  if(window.__core&&window.__lib)t.textContent='리더 · v7';
+  if(window.__core&&window.__lib)t.textContent='리더 · v8';
   else if(window.__core)t.textContent='서재 오류 (읽기는 가능)';
 })();
 </script>
