@@ -1056,21 +1056,67 @@ function buildTxt(buf,name){
   return{type:'txt',key:key,title:dot>0?name.slice(0,dot):name,chs:chs,toc:toc,hn:useHead?heads.length:0,opt:o,hset:useHead?hm:{}};
 }
 
+/* ---- zip 읽기 (한글 파일명 EUC-KR · NFD · 역슬래시 대응) ---- */
 async function unzip(buf){
   var dv=new DataView(buf),u8=new Uint8Array(buf),e=u8.length-22;
   while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
   if(e<0)throw new Error('zip');
-  var n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),files={},dec=new TextDecoder();
-  for(var i=0;i<n;i++){
-    var method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true);
-    var nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
-    files[dec.decode(u8.subarray(p+46,p+46+nl))]={method:method,cs:cs,us:us,off:off};
+  var n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),files={},lc={},dec=new TextDecoder();
+  var i,flag,method,cs,us,nl,el,cl,off,nb,nm;
+  for(i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    flag=dv.getUint16(p+8,true);
+    method=dv.getUint16(p+10,true);
+    cs=dv.getUint32(p+20,true);
+    us=dv.getUint32(p+24,true);
+    nl=dv.getUint16(p+28,true);
+    el=dv.getUint16(p+30,true);
+    cl=dv.getUint16(p+32,true);
+    off=dv.getUint32(p+42,true);
+    nb=u8.subarray(p+46,p+46+nl);
+    if(flag&0x800)nm=dec.decode(nb);
+    else{
+      try{nm=new TextDecoder('utf-8',{fatal:true}).decode(nb)}
+      catch(er){try{nm=new TextDecoder('euc-kr').decode(nb)}catch(er2){nm=dec.decode(nb)}}
+    }
+    nm=nm.replace(/\\/g,'/').replace(/^\/+/,'').normalize('NFC');
+    if(nm&&nm.charAt(nm.length-1)!=='/'){
+      files[nm]={method:method,cs:cs,us:us,off:off};
+      if(!lc[nm.toLowerCase()])lc[nm.toLowerCase()]=nm;
+    }
     p+=46+nl+el+cl;
   }
-  return{files:files,u8:u8,dv:dv};
+  return{files:files,lc:lc,u8:u8,dv:dv};
+}
+/* zip 안 경로를 너그럽게 찾기 (한글 정규화 · 대소문자 · %인코딩) */
+function zKey(z,p){
+  if(!p)return null;
+  if(z.files[p])return p;
+  var c=[String(p).normalize('NFC')],i,k;
+  try{c.push(decodeURIComponent(p).normalize('NFC'))}catch(e){}
+  try{c.push(encodeURI(p))}catch(e){}
+  for(i=0;i<c.length;i++){
+    if(z.files[c[i]])return c[i];
+    k=z.lc&&z.lc[c[i].toLowerCase()];
+    if(k)return k;
+  }
+  return null;
+}
+/* opf: 같은 접두어가 붙은 태그도 찾기 */
+function tagsOf(d,n){
+  var r=d.getElementsByTagNameNS('*',n);
+  return r.length?r:d.getElementsByTagName(n);
+}
+function findOpf(z,P,cxs){
+  var rf=null,p;
+  if(cxs){try{rf=tagsOf(P.parseFromString(cxs,'application/xml'),'rootfile')[0]}catch(e){rf=null}}
+  p=zKey(z,rf?rf.getAttribute('full-path'):'');
+  if(!p)p=Object.keys(z.files).filter(function(n){return /\.opf$/i.test(n)})[0]||'';
+  if(!p)throw new Error('opf 파일을 찾지 못했어요');
+  return p;
 }
 async function readEntry(z,name){
-  var f=z.files[name];
+  var k=zKey(z,name),f=k?z.files[k]:null;
   if(!f)return null;
   var nl=z.dv.getUint16(f.off+26,true),el=z.dv.getUint16(f.off+28,true),s=f.off+30+nl+el;
   var data=z.u8.subarray(s,s+f.cs);
@@ -1123,7 +1169,7 @@ function walkNcx(parent,lv,base,out){
   for(i=0;i<parent.children.length;i++){
     np=parent.children[i];
     if(np.localName!=='navPoint')continue;
-    lab=np.getElementsByTagName('text')[0];
+    lab=tagsOf(np,'text')[0];
     cont=null;
     for(j=0;j<np.children.length;j++){
       if(np.children[j].localName==='content'){cont=np.children[j];break}
@@ -1282,22 +1328,36 @@ async function epubApply(b,o){
 
 async function buildEpub(buf,f,quick){
   var z=await unzip(buf),P=new DOMParser();
-  var cx=P.parseFromString(await text(z,'META-INF/container.xml'),'application/xml');
-  var opfPath=cx.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  var opfPath=findOpf(z,P,await text(z,'META-INF/container.xml'));
   var opf=P.parseFromString(await text(z,opfPath),'application/xml');
-  var items=Array.prototype.slice.call(opf.getElementsByTagName('item'));
+  var items=Array.prototype.slice.call(tagsOf(opf,'item'));
   var man={};
   items.forEach(function(it){man[it.getAttribute('id')]=it});
-  var refs=Array.prototype.slice.call(opf.getElementsByTagName('itemref'));
+  var refs=Array.prototype.slice.call(tagsOf(opf,'itemref'));
   var spine=[];
   refs.forEach(function(r){
-    var it=man[r.getAttribute('idref')];
+    var it=man[r.getAttribute('idref')],p;
     if(!it)return;
-    var p=resolve(opfPath,it.getAttribute('href'));
-    if(z.files[p])spine.push(p);
+    p=zKey(z,resolve(opfPath,it.getAttribute('href')));
+    if(p&&spine.indexOf(p)<0)spine.push(p);
   });
+  /* 대체 1: spine이 비었으면 manifest의 html 파일 순서대로 */
+  if(!spine.length){
+    items.forEach(function(it){
+      var mt=it.getAttribute('media-type')||'',h=it.getAttribute('href')||'',p;
+      if(!/html/i.test(mt)&&!/\.x?html?$/i.test(h))return;
+      if(/(^|\s)nav(\s|$)/.test(it.getAttribute('properties')||''))return;
+      p=zKey(z,resolve(opfPath,h));
+      if(p&&spine.indexOf(p)<0)spine.push(p);
+    });
+  }
+  /* 대체 2: 그래도 없으면 zip 안 html 파일 전부 (이름순) */
+  if(!spine.length){
+    spine=Object.keys(z.files).filter(function(n){return /\.x?html?$/i.test(n)})
+      .sort(function(a,b){return a.localeCompare(b,'ko',{numeric:true})});
+  }
   if(!spine.length)throw new Error('spine');
-  var tEl=opf.getElementsByTagName('dc:title')[0]||opf.getElementsByTagName('title')[0];
+  var tEl=tagsOf(opf,'title')[0];
   var title=(tEl&&tEl.textContent.trim())||f.name;
   var chs=spine.map(function(p){return{path:p,title:'',weight:Math.max(1,z.files[p].us)}});
 
@@ -1325,7 +1385,7 @@ async function buildEpub(buf,f,quick){
     if(!entries.length&&ncxItem){
       var cp=resolve(opfPath,ncxItem.getAttribute('href'));
       var nd=P.parseFromString(await text(z,cp),'application/xml');
-      var nm=nd.getElementsByTagName('navMap')[0];
+      var nm=tagsOf(nd,'navMap')[0];
       if(nm)walkNcx(nm,0,cp,entries);
     }
   }catch(e){entries=[]}
@@ -1333,7 +1393,7 @@ async function buildEpub(buf,f,quick){
   var builtin=[];
   entries.forEach(function(en){
     var full=resolve(en.base,en.href);
-    var i=spine.indexOf(full);
+    var i=spine.indexOf(zKey(z,full)||full);
     if(i<0)return;
     var fr=en.href.split('#')[1];
     var frag=null;
@@ -1988,6 +2048,7 @@ vp.addEventListener('click',function(e){
     if(book.type==='epub'&&h&&!/^[a-z][a-z0-9+.-]{0,20}:/i.test(h)){
       var parts=h.split('#'),pth=parts[0],fr=parts[1];
       var full=pth?resolve(book.chs[cur].path,pth):book.chs[cur].path;
+      full=zKey(book.z,full)||full;
       var i,found=-1;
       for(i=0;i<book.chs.length;i++){if(book.chs[i].path===full){found=i;break}}
       var frag=null;
@@ -2336,21 +2397,20 @@ function thumbFromBytes(data,mt){
 }
 async function epubMeta(buf){
   var z=await unzip(buf),P=new DOMParser();
-  var cx=P.parseFromString(await text(z,'META-INF/container.xml'),'application/xml');
-  var opfPath=cx.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  var opfPath=findOpf(z,P,await text(z,'META-INF/container.xml'));
   var opf=P.parseFromString(await text(z,opfPath),'application/xml');
-  var tEl=opf.getElementsByTagName('dc:title')[0]||opf.getElementsByTagName('title')[0];
+  var tEl=tagsOf(opf,'title')[0];
   var title=tEl?tEl.textContent.trim():'';
-  var aEl=opf.getElementsByTagName('dc:creator')[0]||opf.getElementsByTagName('creator')[0];
+  var aEl=tagsOf(opf,'creator')[0];
   var author=aEl?aEl.textContent.trim():'';
-  var items=Array.prototype.slice.call(opf.getElementsByTagName('item'));
+  var items=Array.prototype.slice.call(tagsOf(opf,'item'));
   var cover=null,i;
   items.forEach(function(it){
     var pr=' '+(it.getAttribute('properties')||'')+' ';
     if(!cover&&pr.indexOf(' cover-image ')>=0)cover=it;
   });
   if(!cover){
-    var metas=opf.getElementsByTagName('meta');
+    var metas=tagsOf(opf,'meta');
     for(i=0;i<metas.length;i++){
       if(metas[i].getAttribute('name')==='cover'){
         var cid=metas[i].getAttribute('content');
@@ -3489,6 +3549,7 @@ async function gIndex(my){
     while((m=re.exec(html))){
       if(/^data:/i.test(m[1]))continue;
       p=resolve(b.chs[i].path,m[1]);
+      p=zKey(z,p)||p;
       it=byName[p];
       if(!it||seen[p])continue;
       seen[p]=1;
