@@ -180,6 +180,7 @@ button:disabled,select:disabled{opacity:0.45}
 #thopt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #thb #thopt .chip{width:auto;padding:5px 12px;font-size:13px}
 #thopt .chip:disabled{opacity:0.35}
+#setp{z-index:6}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ window.addEventListener('unhandledrejection',function(e){
       <div id="hSr" hidden><div id="hst"></div><div class="hgrid" id="hsg"></div></div>
       <div id="hCont" class="hcont" hidden></div>
       <button id="hBack" hidden>지금 읽던 책으로 돌아가기</button>
-      <div class="hbtns"><button id="hLib">📚 서재</button><button id="hRec">🕘 최근</button><button id="hFav">★ 즐겨찾기</button></div>
+      <div class="hbtns"><button id="hLib">📚 서재</button><button id="hRec">🕘 최근</button><button id="hFav">★ 즐겨찾기</button><button id="hSet">⚙ 설정</button></div>
       <div id="hRecent" hidden>
         <div class="hh"><h3 id="hRt">최근 읽은 책</h3><span><button id="hRc">접기</button></span></div>
         <div class="hrow" id="hrr"></div>
@@ -302,7 +303,7 @@ window.addEventListener('unhandledrejection',function(e){
   </div>
 
   <div id="libp" class="panel" hidden>
-    <div class="ph"><b>서재</b><span><button id="lAdd">+ 추가</button><button id="libx">닫기</button></span></div>
+    <div class="ph"><b>서재</b><span><button id="lAdd">+ 추가</button><button id="lSet">설정</button><button id="libx">닫기</button></span></div>
     <div id="lbar">
       <div id="lcrumb"></div>
       <select id="lSort">
@@ -2301,20 +2302,31 @@ function genThumb(title,tag){
 }
 function thumbFromBytes(data,mt){
   return new Promise(function(res,rej){
-    var u=URL.createObjectURL(new Blob([data],{type:mt}));
-    var im=new Image();
+    var u=URL.createObjectURL(new Blob([data],{type:mt})),im=new Image();
     im.onload=function(){
+      var iw=im.naturalWidth,ih=im.naturalHeight,W=480,H=640,k,src=im,sw,sh,c,x,out,tmp;
       try{
-        var W=240,H=320,c=document.createElement('canvas');
-        c.width=W;c.height=H;
-        var x=c.getContext('2d'),iw=im.naturalWidth,ih=im.naturalHeight;
-        if(!iw||!ih){URL.revokeObjectURL(u);rej(new Error('img'));return}
-        var k=Math.max(W/iw,H/ih),dw=mul(iw,k),dh=mul(ih,k);
+        if(!iw||!ih)throw new Error('img');
+        k=Math.max(W/iw,H/ih);
+        if(k>1){W=Math.max(30,Math.round(W/k));H=Math.max(40,Math.round(H/k));k=1}
+        sw=iw;sh=ih;
+        while(sw/2>=mul(iw,k)&&sh/2>=mul(ih,k)&&sw>2){
+          tmp=document.createElement('canvas');
+          tmp.width=Math.round(sw/2);tmp.height=Math.round(sh/2);
+          x=tmp.getContext('2d');x.imageSmoothingQuality='high';
+          x.drawImage(src,0,0,tmp.width,tmp.height);
+          if(src!==im){src.width=0;src.height=0}
+          src=tmp;sw=tmp.width;sh=tmp.height;
+        }
+        k=Math.max(W/sw,H/sh);
+        c=document.createElement('canvas');c.width=W;c.height=H;
+        x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
         x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-        x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
-        URL.revokeObjectURL(u);
-        var out=c.toDataURL('image/jpeg',0.85);
+        x.drawImage(src,(W-mul(sw,k))/2,(H-mul(sh,k))/2,mul(sw,k),mul(sh,k));
+        out=c.toDataURL('image/jpeg',0.9);
+        if(src!==im){src.width=0;src.height=0}
         c.width=0;c.height=0;
+        URL.revokeObjectURL(u);
         res(out);
       }catch(e){URL.revokeObjectURL(u);rej(e)}
     };
@@ -2901,7 +2913,10 @@ function thumbMenu(f){
     {label:'노벨피아 · 시리즈에서 찾기',fn:function(){openFinder(f)}},
     {label:'사진에서 직접 고르기',fn:function(){TH.f=f;$('fi').click()}}
   ];
-  if(f.type==='epub')items.push({label:'책 속 이미지에서 고르기',fn:function(){galleryFromLib(f)}});
+  if(f.type==='epub'){
+    items.push({label:'책에 들어 있는 표지로 다시 만들기 (고화질)',fn:function(){redoEpubCover(f,true)}});
+    items.push({label:'책 속 이미지에서 고르기',fn:function(){galleryFromLib(f)}});
+  }
   items.push({label:'기본 표지로 되돌리기',fn:async function(){
     f.thumb=f.gt||genThumb(f.title,f.type==='epub'?'EPUB':'TXT');
     f.auto=true;
@@ -2910,6 +2925,37 @@ function thumbMenu(f){
   }});
   sheet('표지: '+f.title,items);
 }
+async function redoEpubCover(f,one){
+  try{
+    var blob=await req(store('data','readonly').get(f.id)),m;
+    if(!blob)throw new Error('파일 데이터 없음');
+    m=await epubMeta(await new Response(blob).arrayBuffer());
+    if(!m.thumb){if(one)alert('이 책에는 표지 이미지가 들어 있지 않아요.');return false}
+    f.thumb=m.thumb;f.auto=false;
+    await putMeta(f);
+    if(one)refresh();
+    return true;
+  }catch(e){
+    if(one)alert('표지를 다시 만들지 못했어요. ('+emsg(e)+')');
+    return false;
+  }
+}
+async function redoAllCovers(){
+  var list,i,ok=0,el=$('lst');
+  if(!confirm('서재의 모든 epub 표지를 책에 들어 있는 표지(고화질)로 다시 만들까요?\n직접 바꾼 표지도 책 속 표지로 바뀌어요.'))return;
+  await loadLib();
+  list=L.files.filter(function(x){return x.type==='epub'});
+  for(i=0;i<list.length;i++){
+    el.textContent='표지 다시 만드는 중 '+(i+1)+' / '+list.length+' · '+list[i].title;
+    if(await redoEpubCover(list[i],false))ok++;
+  }
+  await loadLib();
+  refresh();
+  el.textContent='표지 다시 만들기 완료 ('+ok+'권)';
+}
+function openSet(){if(window.updFavRow)updFavRow();$('setp').hidden=false}
+$('hSet').onclick=openSet;
+$('lSet').onclick=openSet;
 $('fi').onchange=async function(e){
   var file=e.target.files[0],f=TH.f;
   e.target.value='';
@@ -3176,19 +3222,30 @@ function openFinder(f){
   $('thp').hidden=false;
   thSearch();
 }
-async function imgData(u){
-  var r,b;
-  try{
-    r=await tfetch(u,12000,{referrerPolicy:'no-referrer'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    b=await r.blob();
-    return await thumbFromBytes(await b.arrayBuffer(),(b.type&&b.type.indexOf('image/')===0)?b.type:'image/jpeg');
-  }catch(e){}
-  try{
-    r=await pget(u);
-    b=await r.blob();
-    return await thumbFromBytes(await b.arrayBuffer(),(b.type&&b.type.indexOf('image/')===0)?b.type:'image/jpeg');
-  }catch(e){}
+function imgCands(u){
+  var a=[],x;
+  if(/pstatic\.net|naver\.net/i.test(u)){
+    try{x=new URL(u);if(x.searchParams.has('type')){x.searchParams.delete('type');a.push(x.href)}}catch(e){}
+  }
+  a.push(u);
+  return a;
+}
+async function imgData(u0){
+  var cs=imgCands(u0),i,u,r,b;
+  for(i=0;i<cs.length;i++){
+    u=cs[i];
+    try{
+      r=await tfetch(u,12000,{referrerPolicy:'no-referrer'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      b=await r.blob();
+      return await thumbFromBytes(await b.arrayBuffer(),(b.type&&b.type.indexOf('image/')===0)?b.type:'image/jpeg');
+    }catch(e){}
+    try{
+      r=await pget(u);
+      b=await r.blob();
+      return await thumbFromBytes(await b.arrayBuffer(),(b.type&&b.type.indexOf('image/')===0)?b.type:'image/jpeg');
+    }catch(e){}
+  }
   return null;
 }
 async function applyInfo(){
@@ -3835,7 +3892,8 @@ $('lAdd').onclick=function(){
     {label:'폴더 통째로 추가',fn:function(){$('fd').click()}},
     {label:'새 폴더 만들기',fn:newFolder},
     {label:'저장하지 않고 바로 열기',fn:function(){$('f').click()}},
-    {label:'화수 일괄 계산 (아직 계산 안 된 책)',fn:calcAllEps}
+    {label:'화수 일괄 계산 (아직 계산 안 된 책)',fn:calcAllEps},
+    {label:'epub 표지 고화질로 다시 만들기 (전체)',fn:redoAllCovers}
   ]);
 };
 function pickHandler(e){
