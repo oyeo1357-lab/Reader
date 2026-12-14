@@ -4600,5 +4600,47 @@ var hs=document.querySelector('.hsub');
 if(hs)hs.textContent='txt · epub · 영상 · 음성 리더 · v11';
 })();
 </script>
+
+<script>
+// 패치: epub 속 영상·음성 재생
+(function(){
+var st=document.createElement('style');
+st.textContent='#ct video,#ct audio{display:none}'+
+'#ct .emv{display:block;margin:0 auto 0.7em auto;padding:14px 22px;break-inside:avoid}'+
+'#ct .emv::before{content:attr(data-label)}';
+document.head.appendChild(st);
+
+var _prep=prepBody;
+prepBody=function(h){
+  return _prep(String(h).replace(/<(video|audio)\b([^>]*?)\/>/gi,'<$1$2></$1>'));
+};
+
+var _render=renderCh;
+renderCh=async function(i,my){
+  await _render(i,my);
+  if(my!==tok||book.type!=='epub')return;
+  var path=book.chs[i].path,z=book.z;
+  Array.prototype.forEach.call(ct.querySelectorAll('video,audio'),function(m){
+    var s=m.getAttribute('src'),so=m.querySelector('source[src]'),b;
+    if(!s&&so)s=so.getAttribute('src');
+    if(!s)return;
+    b=document.createElement('button');
+    b.className='emv';
+    b.setAttribute('data-label',m.tagName==='VIDEO'?'▶ 영상 재생':'▶ 음성 재생');
+    b.onclick=async function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      if(/^https?:/i.test(s)){window.open(s,'_blank');return}
+      try{
+        var p=resolve(path,s),d=await readEntry(z,p);
+        if(!d){alert('epub 안에서 파일을 찾지 못했어요: '+p);return}
+        await openFile(new File([d],p.split('/').pop()));
+      }catch(err){alert('재생할 수 없어요. ('+emsg(err)+')')}
+    };
+    m.parentNode.insertBefore(b,m);
+  });
+};
+})();
+</script>
 </body>
 </html>
