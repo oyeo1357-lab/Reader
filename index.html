@@ -3979,5 +3979,202 @@ window.__lib=1;
   else if(window.__core)t.textContent='서재 오류 (읽기는 가능)';
 })();
 </script>
+
+<script>
+// v10 패치: 이미지 넘기기 + 큰 파일
+(function(){
+// ---- 1. 이미지 옆으로 넘기기 ----
+var zm=$('zm'),g=null,tap=0;
+function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+function on(type,fn){
+  zm.parentNode.addEventListener(type,function(e){
+    if(!zm.contains(e.target))return;
+    e.stopPropagation();
+    fn(e);
+  },{capture:true,passive:false});
+}
+on('touchstart',function(e){
+  var t=e.touches;
+  if(t.length>1){g={pinch:true,d:dist(t),s:zs};return}
+  g={x:t[0].clientX,y:t[0].clientY,px:t[0].clientX,py:t[0].clientY,moved:false};
+});
+on('touchmove',function(e){
+  e.preventDefault();
+  if(!g)return;
+  var t=e.touches[0],dx,dy;
+  if(g.pinch){
+    if(e.touches.length<2)return;
+    zs=Math.max(1,Math.min(6,mul(g.s,dist(e.touches))/g.d));
+    if(zs===1){zx0=0;zy0=0}
+    zApply();
+    return;
+  }
+  dx=t.clientX-g.x;dy=t.clientY-g.y;
+  if(Math.abs(dx)>8||Math.abs(dy)>8)g.moved=true;
+  if(zs>1.05){zx0+=t.clientX-g.px;zy0+=t.clientY-g.py;zApply()}
+  else if(zNav&&g.moved)$('zi').style.transform='translateX('+dx+'px)';
+  g.px=t.clientX;g.py=t.clientY;
+});
+on('touchend',function(e){
+  if(e.touches.length||!g)return;
+  var s=g,c=e.changedTouches[0],dx,dy;
+  g=null;
+  if(s.pinch){tap=0;return}
+  dx=c.clientX-s.x;dy=c.clientY-s.y;
+  if(s.moved){
+    tap=0;
+    if(zs<=1.05){
+      zApply();
+      if(zNav&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))zNav(dx<0?1:-1);
+    }
+    return;
+  }
+  if(e.target.id!=='zi')return;
+  if(Date.now()-tap<300){zs=zs>1?1:2.5;zx0=0;zy0=0;zApply();tap=0}
+  else tap=Date.now();
+});
+on('touchcancel',function(){g=null;zApply()});
+
+// ---- 2. 큰 파일: 필요한 부분만 읽기 ----
+async function part(blob,a,b){return new Uint8Array(await blob.slice(a,b).arrayBuffer())}
+
+unzip=async function(src){
+  var blob=src instanceof Blob?src:new Blob([src]);
+  var tail=await part(blob,Math.max(0,blob.size-65558),blob.size);
+  var tv=new DataView(tail.buffer),e=tail.length-22;
+  while(e>=0&&tv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  var n=tv.getUint16(e+10,true),len=tv.getUint32(e+12,true),off=tv.getUint32(e+16,true);
+  var cd=await part(blob,off,off+len),dv=new DataView(cd.buffer);
+  var files={},lc={},dec=new TextDecoder(),p=0,i,nl,nb,nm;
+  for(i=0;i<n&&p+46<=cd.length;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    nl=dv.getUint16(p+28,true);
+    nb=cd.subarray(p+46,p+46+nl);
+    if(dv.getUint16(p+8,true)&0x800)nm=dec.decode(nb);
+    else{
+      try{nm=new TextDecoder('utf-8',{fatal:true}).decode(nb)}
+      catch(er){try{nm=new TextDecoder('euc-kr').decode(nb)}catch(er2){nm=dec.decode(nb)}}
+    }
+    nm=nm.replace(/\\/g,'/').replace(/^\/+/,'').normalize('NFC');
+    if(nm&&nm.charAt(nm.length-1)!=='/'){
+      files[nm]={method:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),us:dv.getUint32(p+24,true),off:dv.getUint32(p+42,true)};
+      if(!lc[nm.toLowerCase()])lc[nm.toLowerCase()]=nm;
+    }
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  return{files:files,lc:lc,blob:blob};
+};
+
+readEntry=async function(z,name){
+  var k=zKey(z,name),f=k?z.files[k]:null;
+  if(!f)return null;
+  var h=await part(z.blob,f.off,f.off+30);
+  var s=f.off+30+(h[26]|h[27]<<8)+(h[28]|h[29]<<8);
+  var piece=z.blob.slice(s,s+f.cs);
+  if(f.method===0)return new Uint8Array(await piece.arrayBuffer());
+  var r=piece.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(r).arrayBuffer());
+};
+
+async function loadSrc(f){
+  var blob=await req(store('data','readonly').get(f.id));
+  if(!blob)throw new Error('저장된 파일 데이터가 없어요');
+  return f.type==='epub'?blob:await new Response(blob).arrayBuffer();
+}
+
+addOne=async function(f,dir,isE){
+  var title=f.name.replace(/[.][^.]+$/,'').normalize('NFC'),thumb=null,author='',m,gt,eps;
+  if(isE){
+    try{
+      m=await epubMeta(f);
+      if(m.title)title=m.title.normalize('NFC');
+      if(m.author)author=m.author.normalize('NFC');
+      thumb=m.thumb;
+    }catch(e){}
+  }
+  try{
+    if(isE)eps=await quickEps(f,f,true);
+    else if(f.size<20971520)eps=await quickEps(await f.arrayBuffer(),f,false);
+  }catch(e){eps=undefined}
+  gt=genThumb(title,isE?'EPUB':'TXT');
+  await putBook({name:f.name,path:dir,size:f.size,added:Date.now(),opened:0,type:isE?'epub':'txt',title:title,author:author,tags:[],fav:false,thumb:thumb||gt,gt:gt,auto:!thumb,eps:eps},f.slice(0,f.size));
+};
+
+openFile=async function(f){
+  var pid=curId;
+  try{
+    curId=null;
+    await openBuf(/\.epub$/i.test(f.name)?f:await f.arrayBuffer(),f.name,f.size);
+  }catch(e){curId=pid;alert('파일을 열 수 없어요. ('+emsg(e)+')')}
+};
+
+openLib=async function(f){
+  var pid=curId;
+  try{
+    var src=await loadSrc(f);
+    f.opened=Date.now();
+    putMeta(f).catch(function(){});
+    $('libp').hidden=true;
+    curId=f.id;
+    await openBuf(src,f.name,f.size);
+  }catch(e){curId=pid;alert('파일을 열 수 없어요. ('+emsg(e)+')')}
+};
+
+calcAllEps=async function(){
+  var el=$('lst'),list,i,ok=0,f,b,src;
+  try{await loadLib()}catch(e){alert('서재를 열 수 없어요.');return}
+  list=L.files.filter(function(x){return x.eps==null});
+  for(i=0;i<list.length;i++){
+    f=list[i];
+    el.textContent='화수 계산 중 '+(i+1)+' / '+list.length+' · '+f.title;
+    try{
+      src=await loadSrc(f);
+      b=f.type==='epub'?await buildEpub(src,{name:f.name,size:f.size}):buildTxt(src,f.name);
+      f.eps=epsOf(b);
+      await putMeta(f);
+      ok++;
+    }catch(e){}
+  }
+  $('ttl').textContent=book?book.title:'리더 · v10';
+  await loadLib();
+  refresh();
+  el.textContent='화수 계산 완료 ('+ok+'권)';
+};
+
+redoEpubCover=async function(f,one){
+  try{
+    var m=await epubMeta(await loadSrc(f));
+    if(!m.thumb){if(one)alert('표지 이미지가 없어요.');return false}
+    f.thumb=m.thumb;f.auto=false;
+    await putMeta(f);
+    if(one)refresh();
+    return true;
+  }catch(e){if(one)alert('표지를 만들지 못했어요. ('+emsg(e)+')');return false}
+};
+
+galleryFromLib=async function(f){
+  try{
+    var src=await loadSrc(f),b=null,z,my=++G.tk;
+    $('ggrid').innerHTML='';
+    $('gTitle').textContent='이미지 · '+f.title;
+    $('gst').textContent='책 구조 분석 중…';
+    $('gap').hidden=false;
+    try{
+      b=await buildEpub(src,{name:f.name,size:f.size});
+      calcLabels(b);
+      z=b.z;
+    }catch(e){b=null;z=await unzip(src)}
+    if(my!==G.tk||$('gap').hidden)return;
+    openGallery(z,f,f.title,b);
+  }catch(e){
+    $('gap').hidden=true;
+    alert('이미지를 불러오지 못했어요. ('+emsg(e)+')');
+  }
+};
+
+document.querySelector('.hsub').textContent='txt · epub 리더 · v10';
+})();
+</script>
 </body>
 </html>
