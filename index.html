@@ -4176,7 +4176,6 @@ galleryFromLib=async function(f){
 document.querySelector('.hsub').textContent='txt · epub 리더 · v10';
 })();
 </script>
-// v11 패치: 이미지 겹침 방지 + 영상/오디오/이미지 파일 + 플레이어 (v10 위에 얹는 코드)
 (function(){
 var E={video:'mp4,m4v,mov,webm,mkv,avi,3gp,ts',audio:'mp3,m4a,aac,wav,flac,ogg,oga,opus',image:'jpg,jpeg,png,webp,gif,bmp,avif'};
 var MT={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska',avi:'video/x-msvideo',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',avif:'image/avif'};
@@ -4185,7 +4184,6 @@ function kindOf(n){var e=ext(n),k;for(k in E){if((','+E[k]+',').indexOf(','+e+',
 function typed(b,n){return b.slice(0,b.size,MT[ext(n)]||'')}
 function isMedia(f){return f.type==='video'||f.type==='audio'||f.type==='image'}
 
-// ---- 1. 이미지가 글자를 침범하지 않게 ----
 var st=document.createElement('style');
 st.textContent=
 '#ct img{max-width:100%!important;width:auto!important;height:auto!important;max-height:calc(var(--ph) - 2em)!important;object-fit:contain;display:block;margin:0 auto 0.7em auto!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}'+
@@ -4221,7 +4219,6 @@ prepBody=function(h){
   return b;
 };
 
-// ---- 2. 플레이어 화면 ----
 $('app').insertAdjacentHTML('beforeend',
 '<div id="mvp" class="panel" hidden>'+
 '<div id="mvs"><video id="mv" playsinline webkit-playsinline preload="metadata"></video><div id="msub" hidden></div><div id="mvtoast" hidden></div></div>'+
@@ -4255,7 +4252,6 @@ function fmtT(s){s=Math.max(0,Math.floor(s||0));var h=Math.floor(s/3600),m=Math.
 function toast(s,ms){var t=$('mvtoast');t.textContent=s;t.hidden=false;clearTimeout(MS.tw);MS.tw=setTimeout(function(){t.hidden=true},ms||1200)}
 function fmtS(x){return String(Number(x.toFixed(2)))+'x'}
 
-// 자막 읽기
 function tsec(h,m,s,f){return mul(Number(h)||0,3600)+mul(Number(m),60)+Number(s)+Number('0.'+f)}
 function cleanCue(s){return s.replace(/<[^>]*>/g,'').replace(/\{[^}]*\}/g,'').replace(/&nbsp;/gi,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim()}
 function parseSrt(t){
@@ -4316,7 +4312,6 @@ function subAt(t){
 function updCc(){$('mvCc').textContent=MS.cues.length?(M.sub?'자막 ON':'자막 OFF'):'자막 추가';$('mvSon').checked=!!M.sub}
 function applySub(){P.style.setProperty('--ss',M.sz+'px');P.style.setProperty('--sb',M.bot+'px');$('mvZv').textContent=M.sz;$('mvHv').textContent=M.bot}
 
-// 재생 제어
 function tick(){
   var t=v.currentTime||0,d=v.duration||0;
   if(!MS.seek){$('mvSl').value=d?String(Math.round(mul(t/d,1000))):'0';$('mvTm').textContent=fmtT(t)+' / '+fmtT(d)}
@@ -4520,7 +4515,6 @@ v.defaultPlaybackRate=M.spd;
 $('mvSpB').textContent=fmtS(M.spd);
 applySub();
 
-// ---- 3. 서재에 영상·오디오·이미지 추가 ----
 function vidThumb(blob){
   return new Promise(function(res){
     var u=URL.createObjectURL(blob),e=document.createElement('video'),done=false,tm;
