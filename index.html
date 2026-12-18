@@ -4911,10 +4911,288 @@ async function addEpub(it){
     PJ.chs.push({title:ti||('챕터 '+(i+1)),text:ls.join(NL)});
   }
 }
+/* ---------- PDF 가져오기 (pdf.js, 글 + 안에 든 이미지) ---------- */
+var PDFB='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/',pdfP=null;
+function loadPdfjs(){
+  if(pdfP)return pdfP;
+  pdfP=(async function(){
+    if(!window.pdfjsLib){
+      await new Promise(function(res,rej){
+        var s=document.createElement('script');
+        s.src=PDFB+'build/pdf.min.js';
+        s.onload=res;
+        s.onerror=function(){rej(new Error('PDF 도구를 내려받지 못했어요. 인터넷 연결을 확인하세요'))};
+        document.head.appendChild(s);
+      });
+    }
+    var r=await fetch(PDFB+'build/pdf.worker.min.js');
+    if(!r.ok)throw new Error('PDF 도구 다운로드 실패 HTTP '+r.status);
+    pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}));
+    return pdfjsLib;
+  })();
+  pdfP.catch(function(){pdfP=null});
+  return pdfP;
+}
+function mm(a,b){
+  return[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+}
+function pdfGetObj(pg,name){
+  return new Promise(function(res){
+    var o=name.indexOf('g_')===0?pg.commonObjs:pg.objs,done=false,tm;
+    tm=setTimeout(function(){if(!done){done=true;res(null)}},6000);
+    try{o.get(name,function(d){if(done)return;done=true;clearTimeout(tm);res(d)})}
+    catch(e){clearTimeout(tm);if(!done){done=true;res(null)}}
+  });
+}
+/* pdf.js 이미지 데이터 → JPEG (너무 작은 장식 이미지는 건너뜀) */
+function pdfToJpg(d){
+  return new Promise(function(res){
+    var w,h,s,x,c,cx,sc,n,id,u,i,j,p,rb,b,q,cw,ch;
+    try{
+      if(!d){res(null);return}
+      if(d.bitmap){w=d.bitmap.width;h=d.bitmap.height}else{w=d.width;h=d.height}
+      if(!(w>=40&&h>=40&&w*h>=5000)){res(null);return}
+      s=document.createElement('canvas');s.width=w;s.height=h;
+      x=s.getContext('2d');
+      if(d.bitmap)x.drawImage(d.bitmap,0,0);
+      else{
+        if(!d.data){res(null);return}
+        n=d.data.length;
+        id=x.createImageData(w,h);u=id.data;
+        if(n>=w*h*4)u.set(d.data.subarray(0,w*h*4));
+        else if(n>=w*h*3){for(i=0,j=0,p=0;i<w*h;i++){u[j++]=d.data[p++];u[j++]=d.data[p++];u[j++]=d.data[p++];u[j++]=255}}
+        else if(n>=w*h){for(i=0,j=0;i<w*h;i++){q=d.data[i];u[j++]=q;u[j++]=q;u[j++]=q;u[j++]=255}}
+        else{
+          rb=(w+7)>>3;
+          if(n<rb*h){res(null);return}
+          for(i=0,j=0;i<h;i++){
+            for(p=0;p<w;p++){
+              b=(d.data[i*rb+(p>>3)]&(128>>(p&7)))?255:0;
+              u[j++]=b;u[j++]=b;u[j++]=b;u[j++]=255;
+            }
+          }
+        }
+        x.putImageData(id,0,0);
+      }
+      sc=Math.min(1,4096/Math.max(w,h));
+      cw=Math.max(1,Math.round(w*sc));ch=Math.max(1,Math.round(h*sc));
+      c=document.createElement('canvas');c.width=cw;c.height=ch;
+      cx=c.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);
+      cx.imageSmoothingQuality='high';
+      cx.drawImage(s,0,0,cw,ch);
+      s.width=0;s.height=0;
+      c.toBlob(function(bl){c.width=0;c.height=0;res(bl?{blob:bl,w:cw,h:ch}:null)},'image/jpeg',0.9);
+    }catch(e){res(null)}
+  });
+}
+async function pdfPage(pdf,pn,lib){
+  var pg=await pdf.getPage(pn),tc=await pg.getTextContent(),vw=pg.view,lines=[],cur=null,i,it,sz,x,y,w;
+  for(i=0;i<tc.items.length;i++){
+    it=tc.items[i];
+    if(typeof it.str!=='string')continue;
+    sz=Math.abs(it.transform[3])||Math.abs(it.height)||10;
+    x=it.transform[4];y=it.transform[5];w=it.width||0;
+    if(it.str!==''){
+      if(!cur||Math.abs(y-cur.y)>sz*0.5){
+        if(cur)lines.push(cur);
+        cur={y:y,x0:x,x1:x+w,sz:sz,t:''};
+      }else if(cur.t&&x-cur.x1>sz*0.2&&!/\s$/.test(cur.t)&&!/^\s/.test(it.str))cur.t+=' ';
+      cur.t+=it.str;
+      if(x+w>cur.x1)cur.x1=x+w;
+      if(x<cur.x0)cur.x0=x;
+    }
+    if(it.hasEOL&&cur){lines.push(cur);cur=null}
+  }
+  if(cur)lines.push(cur);
+  lines=lines.map(function(l){
+    l.t=l.t.replace(/\s+/g,' ').trim().normalize('NFC').replace(/\[\[img:/g,'[ [img:');
+    return l;
+  }).filter(function(l){return l.t});
+
+  /* 이미지: 연산 목록을 따라가며 위치(y)를 구해서 글 사이에 끼워 넣어요 */
+  var imgs=[],O=lib.OPS,ctm=[1,0,0,1,0,0],stk=[],ops,fn,ar,k,f,a,d,r,t;
+  try{
+    ops=await pg.getOperatorList();fn=ops.fnArray;ar=ops.argsArray;
+    for(k=0;k<fn.length;k++){
+      f=fn[k];
+      if(f===O.save)stk.push(ctm);
+      else if(f===O.restore){if(stk.length)ctm=stk.pop()}
+      else if(f===O.transform)ctm=mm(ctm,ar[k]);
+      else if(f===O.paintFormXObjectBegin){stk.push(ctm);if(ar[k]&&ar[k][0])ctm=mm(ctm,ar[k][0])}
+      else if(f===O.paintFormXObjectEnd){if(stk.length)ctm=stk.pop()}
+      else if(f===O.paintImageXObject||f===O.paintJpegXObject||f===O.paintInlineImageXObject){
+        a=ar[k]&&ar[k][0];
+        if(!a)continue;
+        d=typeof a==='string'?await pdfGetObj(pg,a):a;
+        t=Math.max(ctm[5],ctm[5]+ctm[3]);
+        r=await pdfToJpg(d);
+        d=null;
+        if(r){
+          imgs.push({id:newImg({name:'pdf_p'+pn+'_'+(imgs.length+1)+'.jpg',mime:'image/jpeg',blob:r.blob}),top:t,key:r.w+'x'+r.h+':'+r.blob.size});
+        }
+      }
+    }
+  }catch(e){}
+  imgs.sort(function(p,q){return q.top-p.top});
+  try{pg.cleanup()}catch(e){}
+  return{lines:lines,imgs:imgs,H:vw[3]-vw[1],top:vw[3],bot:vw[1],blk:null};
+}
+/* 줄 → 문단 (줄바꿈으로 끊긴 문장을 이어 붙이기) */
+function pdfBlocks(pg){
+  var ls=pg.lines,imgs=pg.imgs,out=[],mx=-1e9,mn=1e9,ii=0,p=null,pl=null,i,l,ok,tail=false,head=false,lst;
+  ls.forEach(function(q){if(q.x1>mx)mx=q.x1;if(q.x0<mn)mn=q.x0});
+  function endP(){if(p!==null){out.push(p);p=null}}
+  function flushImg(){endP();out.push('[[img:'+imgs[ii].id+']]');ii++;pl=null}
+  for(i=0;i<ls.length;i++){
+    l=ls[i];
+    while(ii<imgs.length&&imgs[ii].top>l.y)flushImg();
+    ok=p!==null&&pl&&(pl.y-l.y)>0&&(pl.y-l.y)<=pl.sz*2.2&&pl.x1>=mx-pl.sz*2.5&&l.x0<=mn+l.sz*1.5;
+    if(ok)p=(/[A-Za-z]-$/.test(p)?p.slice(0,-1):p+' ')+l.t;
+    else{endP();p=l.t}
+    pl=l;
+  }
+  endP();
+  while(ii<imgs.length)flushImg();
+  if(out.length&&ls.length){
+    lst=out[out.length-1];
+    if(!/^\[\[img:/.test(lst)){
+      l=ls[ls.length-1];
+      tail=l.x1>=mx-l.sz*2.5&&!/[.?!…"”'’。」』)\]]$/.test(lst);
+    }
+    if(!/^\[\[img:/.test(out[0]))head=ls[0].x0<=mn+ls[0].sz*1.5;
+  }
+  return{b:out,tail:tail,head:head};
+}
+/* a쪽 ~ b-1쪽을 한 덩어리로 (쪽이 바뀌며 끊긴 문장은 이어 붙임) */
+function pdfJoin(pgs,a,b){
+  var out=[],prev=null,i,pb,arr;
+  for(i=a;i<b;i++){
+    pb=pgs[i].blk;
+    if(!pb.b.length)continue;
+    arr=pb.b.slice();
+    if(prev&&prev.tail&&pb.head&&out.length)out[out.length-1]+=' '+arr.shift();
+    arr.forEach(function(s){out.push(s)});
+    prev=pb;
+  }
+  return out;
+}
+async function pdfStarts(pdf){
+  var ol=null,out=[],list,i,it,d,ix,seen={};
+  try{ol=await pdf.getOutline()}catch(e){}
+  if(!ol||!ol.length)return null;
+  list=ol;
+  if(list.length<2){
+    list=[];
+    ol.forEach(function(o){list.push(o);(o.items||[]).forEach(function(c){list.push(c)})});
+  }
+  for(i=0;i<list.length;i++){
+    it=list[i];d=it.dest;
+    try{
+      if(typeof d==='string')d=await pdf.getDestination(d);
+      if(!Array.isArray(d)||d[0]==null)continue;
+      ix=(typeof d[0]==='object')?await pdf.getPageIndex(d[0]):d[0];
+    }catch(e){continue}
+    if(typeof ix!=='number'||seen[ix])continue;
+    seen[ix]=1;
+    out.push({t:oneLine(it.title||''),p:ix});
+  }
+  out.sort(function(a,b){return a.p-b.p});
+  return out.length>=2?out:null;
+}
+function askPdf(){
+  return new Promise(function(res){
+    sheet('PDF를 어떻게 나눌까요?',[
+      {label:'책갈피(목차)로 나누기 (없으면 자동 인식)',fn:function(){res({m:'outline',sz:10})}},
+      {label:'본문에서 목차 인식해서 나누기',fn:function(){res({m:'split',sz:10})}},
+      {label:'쪽수로 나누기…',fn:function(){
+        var v=parseInt(prompt('몇 쪽씩 한 화로 묶을까요?','10'),10);
+        res({m:'pages',sz:v>=1?Math.min(v,500):10});
+      }},
+      {label:'PDF 하나 = 한 화',fn:function(){res({m:'file',sz:10})}}
+    ]);
+  });
+}
+async function addPdf(it,pm){
+  var lib=await loadPdfjs(),buf=await it.src.arrayBuffer(),pdf,n,pgs=[],i,md,title=it.title,done=false,hd={},ic={},need,st,r;
+  pdf=await lib.getDocument({data:new Uint8Array(buf),cMapUrl:PDFB+'cmaps/',cMapPacked:true}).promise;
+  buf=null;
+  n=pdf.numPages;
+  try{md=await pdf.getMetadata();if(!PJ.author&&md&&md.info&&md.info.Author)PJ.author=String(md.info.Author).trim()}catch(e){}
+  for(i=1;i<=n;i++){
+    stat('"'+title+'" 읽는 중 '+i+' / '+n);
+    await pause();
+    try{pgs.push(await pdfPage(pdf,i,lib))}
+    catch(e){pgs.push({lines:[],imgs:[],H:1,top:0,bot:0,blk:null})}
+  }
+  /* 머리글·꼬리글·쪽번호 제거 (위아래 10% 영역에서 여러 쪽에 반복되는 짧은 줄) */
+  if(n>=6){
+    need=Math.max(4,Math.ceil(n*0.35));
+    pgs.forEach(function(pg){
+      var seen={};
+      pg.lines.forEach(function(l){
+        var k;
+        if(l.t.length>60)return;
+        if(!(l.y>pg.top-pg.H*0.1||l.y<pg.bot+pg.H*0.1))return;
+        k=l.t.replace(/\d+/g,'#');
+        l.k=k;
+        if(!seen[k]){seen[k]=1;hd[k]=(hd[k]||0)+1}
+      });
+    });
+    pgs.forEach(function(pg){pg.lines=pg.lines.filter(function(l){return !(l.k&&hd[l.k]>=need)})});
+  }
+  /* 여러 쪽에 똑같이 반복되는 이미지(로고·배경)는 빼기 */
+  if(n>=4){
+    pgs.forEach(function(pg){
+      var s={};
+      pg.imgs.forEach(function(m){if(!s[m.key]){s[m.key]=1;ic[m.key]=(ic[m.key]||0)+1}});
+    });
+    need=Math.max(3,Math.ceil(n*0.25));
+    pgs.forEach(function(pg){
+      pg.imgs=pg.imgs.filter(function(m){
+        if(ic[m.key]>=need){delete IM[m.id];return false}
+        return true;
+      });
+    });
+  }
+  pgs.forEach(function(pg){pg.blk=pdfBlocks(pg)});
+
+  function push(t,tx){
+    if(tx.trim()==='')return;
+    PJ.chs.push({title:t,text:tx});
+  }
+  function byPages(sz){
+    var a,e;
+    for(a=0;a<n;a+=sz){
+      e=Math.min(n,a+sz);
+      push(n>sz?title+' ('+(a+1)+'–'+e+'쪽)':title,pdfJoin(pgs,a,e).join(NL));
+    }
+  }
+  if(pm.m==='outline'){
+    st=await pdfStarts(pdf);
+    if(st){
+      if(st[0].p>0)push('앞부분',pdfJoin(pgs,0,st[0].p).join(NL));
+      st.forEach(function(s,q){
+        push(s.t||('챕터 '+(q+1)),pdfJoin(pgs,s.p,q+1<st.length?st[q+1].p:n).join(NL));
+      });
+      done=true;
+    }
+  }
+  if(!done&&(pm.m==='outline'||pm.m==='split')){
+    r=autoSplit(pdfJoin(pgs,0,n),title);
+    if(r){r.forEach(function(x){PJ.chs.push(x)});done=true}
+  }
+  if(!done){
+    if(pm.m==='file')push(title,pdfJoin(pgs,0,n).join(NL));
+    else byPages(pm.m==='pages'?pm.sz:20);
+  }
+  try{pdf.destroy()}catch(e){}
+}
 async function importSources(list){
-  var mode='file',i,it,before;
+  var mode='file',pm=null,i,it,before;
   if(BUSY){alert('이미 가져오는 중이에요.');return}
   if(list.some(function(x){return x.type==='txt'}))mode=await askMode();
+  if(list.some(function(x){return x.type==='pdf'}))pm=await askPdf();
   BUSY=true;before=PJ.chs.length;
   if(!PJ.title)PJ.title=list[0].title;
   try{
@@ -4923,7 +5201,9 @@ async function importSources(list){
       stat('가져오는 중 '+(i+1)+' / '+list.length+' · '+it.title);
       await pause();
       try{
-        if(it.type==='epub')await addEpub(it);else await addTxt(it,mode);
+        if(it.type==='epub')await addEpub(it);
+        else if(it.type==='pdf')await addPdf(it,pm);
+        else await addTxt(it,mode);
       }catch(e){alert('"'+it.title+'" 을(를) 가져오지 못했어요. ('+emsg(e)+')')}
     }
   }finally{BUSY=false}
@@ -4946,11 +5226,11 @@ async function pickLib(){
   }));
 }
 $('bkF').onchange=function(e){
-  var l=Array.prototype.slice.call(e.target.files).filter(function(f){return /\.(txt|epub)$/i.test(f.name)});
+  var l=Array.prototype.slice.call(e.target.files).filter(function(f){return /\.(txt|epub|pdf)$/i.test(f.name)});
   e.target.value='';
-  if(!l.length){alert('txt 또는 epub 파일을 골라 주세요.');return}
+  if(!l.length){alert('txt · epub · pdf 파일을 골라 주세요.');return}
   l.sort(function(a,b){return nat(a.name,b.name)});
-  importSources(l.map(function(f){return{name:f.name,title:f.name.replace(/\.[^.]+$/,'').normalize('NFC'),type:/\.epub$/i.test(f.name)?'epub':'txt',src:f}}));
+  importSources(l.map(function(f){return{name:f.name,title:f.name.replace(/\.[^.]+$/,'').normalize('NFC'),type:/\.epub$/i.test(f.name)?'epub':/\.pdf$/i.test(f.name)?'pdf':'txt',src:f}}));
 };
 
 /* ---------- 사진 추가 ---------- */
