@@ -4634,5 +4634,111 @@ renderCh=async function(i,my){
 document.querySelector('.hsub').textContent+=' · 영상패치';
 })();
 </script>
+<script>
+(function(){
+  var v=document.getElementById('mv'),box=document.getElementById('mvs');
+  var CDN='https://cdn.jsdelivr.net/npm/',busy=false,urls=null,cur=null;
+  var ST=document.createElement('div');
+  ST.style.cssText='position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 16px;border-radius:18px;font-size:14px;z-index:6;text-align:center;max-width:86%;pointer-events:none';
+  ST.hidden=true;box.appendChild(ST);
+  function say(s,ms){
+    ST.textContent=s;ST.hidden=!s;
+    if(ms)setTimeout(function(){ST.hidden=true},ms);
+  }
+  var STAGES=[
+    ['-c','copy'],
+    ['-c:v','copy','-c:a','aac','-b:a','192k'],
+    ['-c:v','copy','-tag:v','hvc1','-c:a','aac','-b:a','192k']
+  ];
+  function tryLoad(url){
+    return new Promise(function(res){
+      function done(r){
+        v.removeEventListener('loadedmetadata',ok);
+        v.removeEventListener('error',no);
+        res(r);
+      }
+      function ok(){done(true)}
+      function no(){done(false)}
+      v.addEventListener('loadedmetadata',ok);
+      v.addEventListener('error',no);
+      v.src=url;
+    });
+  }
+  async function blobURL(u,t){
+    var r=await fetch(u);
+    return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:t}));
+  }
+  async function fix(){
+    busy=true;
+    var ok=false;
+    try{
+      var src=v.currentSrc||v.src;
+      say('변환 준비 중… (처음 한 번 30MB 정도 내려받아요)');
+      var blob=await (await fetch(src)).blob();
+      if(blob.size>700*1048576){say('파일이 너무 커서 폰에서 변환할 수 없어요 (700MB 초과)',8000);return}
+      if(!window.FFmpegWASM){
+        await new Promise(function(res,rej){
+          var s=document.createElement('script');
+          s.src=CDN+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
+          s.onload=res;
+          s.onerror=function(){rej(new Error('변환 도구를 내려받지 못했어요. 인터넷 연결을 확인하세요'))};
+          document.head.appendChild(s);
+        });
+      }
+      if(!urls){
+        urls={
+          core:await blobURL(CDN+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js','text/javascript'),
+          wasm:await blobURL(CDN+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm','application/wasm'),
+          worker:await blobURL(CDN+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript')
+        };
+      }
+      for(var i=0;i<STAGES.length&&!ok;i++){
+        var ff=new FFmpegWASM.FFmpeg(),code=1,data=null;
+        ff.on('progress',function(e){say('mp4로 변환 중… '+Math.round(Math.max(0,Math.min(1,e.progress))*100)+'%')});
+        try{
+          say('변환 중… (시도 '+(i+1)+'/'+STAGES.length+')');
+          await ff.load({coreURL:urls.core,wasmURL:urls.wasm,classWorkerURL:urls.worker});
+          await ff.writeFile('in',new Uint8Array(await blob.arrayBuffer()));
+          code=await ff.exec(['-i','in','-map','0:v:0','-map','0:a:0?','-sn'].concat(STAGES[i],['out.mp4']));
+          if(code===0)data=await ff.readFile('out.mp4');
+        }catch(e){code=1}
+        try{ff.terminate()}catch(e){}
+        if(code!==0||!data)continue;
+        var u=URL.createObjectURL(new Blob([data.buffer],{type:'video/mp4'}));
+        data=null;
+        if(await tryLoad(u)){
+          if(cur)URL.revokeObjectURL(cur);
+          cur=u;ok=true;
+        }else URL.revokeObjectURL(u);
+      }
+      if(ok){say('');v.play().catch(function(){})}
+      else say('변환해도 재생되지 않아요. 영상 코덱이 H.264/HEVC가 아닌 것 같아요. PC에서 변환해야 해요.',9000);
+    }catch(e){
+      say('변환 실패: '+(e&&e.message?e.message:e),9000);
+    }finally{
+      busy=false;
+    }
+  }
+  v.addEventListener('error',function(){
+    if(busy||!v.error||!v.getAttribute('src'))return;
+    if(v.error.code===3||v.error.code===4)fix();
+  });
+})();
+</script>
+<script>
+(function(){
+  if(!navigator.storage||!navigator.storage.estimate)return;
+  var rows=document.querySelector('#setp .rows'),d=document.createElement('div');
+  d.className='hint';rows.appendChild(d);
+  async function upd(){
+    var e=await navigator.storage.estimate(),
+        p=navigator.storage.persisted?await navigator.storage.persisted():null;
+    d.textContent='저장 공간 '+Math.round(e.usage/1048576)+'MB 사용'
+      +(e.quota?' / 약 '+Math.round(e.quota/1048576)+'MB':'')
+      +(p===null?'':p?' · 영구 보존 허용':' · 영구 보존 미허용 (홈 화면에 추가하면 안전)');
+  }
+  ['bSet','hSet','lSet'].forEach(function(i){$(i).addEventListener('click',upd)});
+})();
+</script>
 </body>
 </html>
