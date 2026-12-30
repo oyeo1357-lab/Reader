@@ -5582,5 +5582,45 @@ findHeads=function(l,b){return trimSep(l,fh(l,b))};
 findCustom=function(l,o){return trimSep(l,fc(l,o))};
 })();
 </script>
+<script>
+(function(){
+// 1. 직접 지정: 괄호 모양·띄어쓰기가 달라도 인식
+var O='[〈<《＜⟨‹【\\[(（［〔「『]',C='[〉>》＞⟩›】\\])）］〕」』]';
+var EX=new RegExp('^[\\s*＊]*'+O+'\\s*(?:제\\s*)?[0-9０-９]+\\s*(화|장|편|회)?\\s*'+C);
+var cm=customMatcher;
+customMatcher=function(o){
+  var m=EX.exec(String(o.ex||''));
+  if(!m)return cm(o);
+  return{num:true,re:new RegExp('^'+O+'\\s*(?:제\\s*)?(\\d{1,6})\\s*'+(m[1]||'')+'\\s*'+C)};
+};
+
+// 2. 자동 인식 결과와 합치기
+var fc=findCustom;
+findCustom=function(lines,o){
+  if(!o.auto)return fc(lines,o);
+  var all=findHeads(lines,false),mine=fc(lines,o),have={},cnt={},lv=0;
+  all.forEach(function(h){
+    have[h.i]=1;
+    cnt[h.lv]=(cnt[h.lv]||0)+1;
+    if(cnt[h.lv]>(cnt[lv]||0))lv=h.lv;
+  });
+  mine.forEach(function(h){if(!have[h.i]){h.lv=lv;all.push(h)}});
+  return all.sort(function(a,b){return a.i-b.i});
+};
+
+// 3. 체크박스 추가
+$('trcust').insertAdjacentHTML('beforeend','<label>자동 인식 결과도 함께<input id="trAuto" type="checkbox"></label>');
+var ft=fillTr;
+fillTr=function(){
+  ft();
+  $('trAuto').checked=!!(book.opt&&book.opt.auto);
+};
+var ap=applyToc;
+applyToc=function(o,nosave){
+  if(!nosave&&o.mode==='custom')o.auto=$('trAuto').checked;
+  return ap(o,nosave);
+};
+})();
+</script>
 </body>
 </html>
