@@ -5553,5 +5553,34 @@ $('bkOut').onclick=async function(){
 })();
 </script>
 <script src="patch-v12.js"></script>
+<script>
+(function(){
+// 〈 1화 〉 제목, <제3장>, 【프롤로그】 등
+var HB=/^[〈<《【\[(（［＜]\s*(?:(?:제\s*)?(\d{1,5})\s*(?:화|장|편|회)|프롤로그|에필로그|외전\s*\d*|후기)\s*[〉>》】\])）］＞]\s*(.*)$/;
+STY.unshift({st:1,f:function(s){
+  var m=HB.exec(s);
+  return m?{n:m[1]?+m[1]:-1,lv:1,bare:!m[2]}:null;
+}});
+
+// 제목 위아래의 * * * 같은 구분선 지우기
+var SEP=/^\s*(?:[*＊◇◆■□○●★☆※=_~─━\-]\s*){3,}$/;
+function trimSep(lines,heads){
+  heads.forEach(function(h){
+    [-1,1].forEach(function(d){
+      var j=h.i+d;
+      while(j>=0&&j<lines.length&&!lines[j].trim())j+=d;
+      if(j>=0&&j<lines.length&&SEP.test(lines[j])){
+        lines[j]='';
+        if(d>0)h.bare=false; // 본문 첫 줄이 제목에 붙지 않게
+      }
+    });
+  });
+  return heads;
+}
+var fh=findHeads,fc=findCustom;
+findHeads=function(l,b){return trimSep(l,fh(l,b))};
+findCustom=function(l,o){return trimSep(l,fc(l,o))};
+})();
+</script>
 </body>
 </html>
